@@ -1,19 +1,14 @@
 ---
 name: manuscript-preflight
-description: Audit a scientific LaTeX manuscript, thesis, or supplement before journal or arXiv submission (abbreviations, symbols, cross-references, citations, typography, LaTeX and source-bundle hygiene, venue requirements) and recheck findings after corrections. Use when asked to review, polish, audit, or prepare a manuscript for submission.
+description: Review and polish a scientific LaTeX manuscript, thesis, or supplement for journal or arXiv submission, or recheck findings after corrections.
 ---
 
 # Manuscript Preflight
 
-This skill works in any LaTeX project. When the project uses the research
-workflow (`.workflow/conventions.md` exists), first read it, `project.md`, and the
-latest journal entry; that project's instructions take precedence, and
-`.workflow/skills/research-manuscript/SKILL.md` covers drafting, revisions, and
-builds. Otherwise follow the project's own instructions and build documentation.
-
-Default to reporting findings with evidence and suggested fixes. Edit only when
-requested or when the task clearly requires edits. An audit does not establish
-scientific validity or guarantee acceptance.
+Follow the project's instructions and build documentation. In workflow projects,
+use the context and journal specified by `.workflow/conventions.md`.
+Report findings by default. Edit when requested or required by the task.
+An editorial audit cannot establish scientific validity or guarantee acceptance.
 
 ## Scope
 
@@ -35,34 +30,21 @@ scientific validity or guarantee acceptance.
    PDF and the relevant `.log`, `.blg`, `.bbl`, and `.aux` output. If a build or
    visual check is unavailable, continue with source checks and report the
    limitation.
-3. Run the deterministic checker, `scripts/check_manuscript.py` in this skill's
-   folder (resolve symlinks; it needs only the Python standard library):
+3. Run the standard-library checker from this skill's folder (resolve symlinks):
 
    ```sh
    python <skill-folder>/scripts/check_manuscript.py <manuscript-dir>
    ```
 
-   In a research-workflow project, run
-   `python .workflow/skills/manuscript-preflight/scripts/check_manuscript.py manuscript`
-   from the project root. Add `--json` for structured output.
-
-   Check the reported roots and skipped files: detection honors `latexmkrc`,
-   follows input closures, and skips backups, latexdiffs, and auxiliary documents
-   such as response letters. Use `--main path/to/file.tex` to correct the
-   selection or to audit a skipped document on request. Build logs are read from
-   the latexmkrc `$aux_dir` or `$out_dir`, else beside the source; pass
-   `--log-dir` (relative to the working directory) for other builds.
-
-   ERROR findings are Must-fix candidates; verify WARN and INFO findings in
-   context, since they are heuristics.
-4. Read [references/checklist.md](references/checklist.md) and apply the
-   sections within scope. The checker covers mechanical findings: labels,
-   citation keys, duplicate DOIs, figure files and their case, PDF metadata,
-   deprecated packages, draft artifacts, invisible Unicode, non-semantic
-   constructs, and build-log warnings. Review prose, notation, abstract/body and
-   supplement consistency, and venue requirements in context; for symbols,
-   read the prose near first use rather than relying on lexical extraction.
-   Verify current venue rules before treating them as submission requirements.
+   Add `--json` for structured output. Verify the reported roots and skipped
+   files, especially backups, latexdiffs, and response letters. Select a root
+   with `--main path/to/file.tex`. Logs default to latexmk's `$aux_dir` or
+   `$out_dir`, then beside the source. Use `--log-dir` relative to the working
+   directory for other builds. Treat ERRORs as Must-fix candidates and verify
+   WARN and INFO findings in context.
+4. Apply the relevant sections of [the editorial checklist](references/checklist.md).
+   Read the prose near each important symbol's first use. Verify current venue
+   rules before reporting a submission requirement.
 
 ## Report
 

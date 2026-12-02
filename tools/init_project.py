@@ -13,6 +13,7 @@ from urllib.parse import urlparse
 
 WORKFLOW = Path(__file__).resolve().parents[1]
 TEMPLATE = WORKFLOW / 'templates/project'
+# Load the manager from this kit, including when a project uses a pinned copy.
 spec = importlib.util.spec_from_file_location('workflow', WORKFLOW / 'tools/workflow.py')
 workflow = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(workflow)
@@ -25,6 +26,7 @@ def git(path, *args):
 
 
 def overleaf_remote(value):
+    """Normalize an Overleaf project ID or URL to a Git remote, preserving SSH."""
     value = value.strip()
     if value.startswith('git@git.overleaf.com:'):
         project = value.split(':', 1)[1].removesuffix('.git')
@@ -46,7 +48,9 @@ def check_templates():
     for name in ['AGENTS.md', 'project.md', 'journal/YYYY-MM-DD.md']:
         if not (TEMPLATE / name).is_file():
             raise ValueError(f'missing template file: {name}')
-    for name in ['workflow.py', 'conventions.md', 'templates/manuscript/justfile',
+    if not workflow.package_files(WORKFLOW)['workflow.py'].is_file():
+        raise ValueError('missing workflow launcher')
+    for name in ['conventions.md', 'templates/manuscript/justfile',
                  'templates/repository/pyproject.toml']:
         if not (WORKFLOW / name).is_file():
             raise ValueError(f'missing workflow file: {name}')
@@ -60,6 +64,11 @@ def check_templates():
 
 
 def initialize(args):
+    """Prepare a scaffold off-target, copy it into place, then finish Git setup.
+
+    Validation, template rendering and any Overleaf clone precede the target
+    rename and copy. A failed initial commit leaves the files available locally.
+    """
     check_templates()
     if args.check:
         print('Template check passed.')
@@ -88,7 +97,6 @@ def initialize(args):
                   AUTHORS=args.author, AUTHOR=args.author, DESCRIPTION=args.desc or args.title,
                   DATE_ISO=day, WORKFLOW_BLOCK=workflow.BLOCK)
     rendered = workflow.render(TEMPLATE, values)
-    # Prepare everything before touching the target, including any network clone.
     with tempfile.TemporaryDirectory(prefix='research-init-') as temporary:
         stage = Path(temporary) / 'project'
         shutil.copytree(TEMPLATE, stage, symlinks=True)
@@ -123,7 +131,8 @@ def initialize(args):
         if not repo.exists():
             continue
         git(repo, 'init', '-b', 'main')
-        # The private root is always committed locally; nested repositories only on request.
+        # Attempt the private root commit by default. New nested repositories
+        # get their own initial commits only when requested.
         if name and not args.commit:
             continue
         git(repo, 'add', '-A')
@@ -136,17 +145,18 @@ def initialize(args):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('target', nargs='?')
+    parser.add_argument('target', nargs='?', help='existing empty directory to initialize')
     parser.add_argument('--check', action='store_true', help='validate the bundled template only')
-    parser.add_argument('--rename-to')
-    parser.add_argument('--title')
-    parser.add_argument('--author')
-    parser.add_argument('--desc')
-    parser.add_argument('--overleaf-url')
+    parser.add_argument('--rename-to', metavar='SLUG', help='rename the target to this lowercase kebab-case name')
+    parser.add_argument('--title', help='project title (required for initialization)')
+    parser.add_argument('--author', help='project author or authors (required for initialization)')
+    parser.add_argument('--desc', help='project description (defaults to the title)')
+    parser.add_argument('--overleaf-url', help='Overleaf project URL or ID to clone into manuscript/')
     parser.add_argument('--commit', action='store_true', help='also commit new nested repositories locally')
     parser.add_argument('--manuscript', action='store_true', help='create a manuscript repository now')
     parser.add_argument('--repository', action='store_true', help='create a shared artifact repository now')
-    parser.add_argument('--date', default=os.environ.get('BOOTSTRAP_DATE', date.today().isoformat()))
+    parser.add_argument('--date', metavar='YYYY-MM-DD', default=os.environ.get('BOOTSTRAP_DATE', date.today().isoformat()),
+                        help='date for project templates and the first journal entry (default: BOOTSTRAP_DATE or today)')
     args = parser.parse_args()
     try:
         initialize(args)

@@ -12,13 +12,15 @@ import sys
 import tempfile
 
 PACKAGE = Path(__file__).resolve().parents[1]
+# Installed updaters invoke this path in the revision they just checked out.
 RELATIVE = Path('tools/workflow.py')
+# Names inside a project snapshot, also used for editable installations.
 CONTENTS = ('workflow.py', 'conventions.md', 'skills', 'tools', 'templates', '.gitignore', 'LICENSE')
 # Placeholders that templates may use; `init` fills all of them, `add` all but WORKFLOW_BLOCK.
 PLACEHOLDERS = ('PROJECT_SLUG', 'PROJECT_TITLE', 'PAPER_TITLE', 'AUTHOR', 'AUTHORS',
                 'DESCRIPTION', 'DATE_ISO', 'WORKFLOW_BLOCK')
 TOKEN = re.compile(r'\{\{\s*([A-Z][A-Z0-9_]*)\s*\}\}')
-DEFAULT_SOURCE = 'https://github.com/maiani/research-project-template.git'
+DEFAULT_SOURCE = 'https://github.com/maiani/research-workflow-kit.git'
 VERSION = re.compile(r'v?(\d+)\.(\d+)\.(\d+)')
 BEGIN = '<!-- BEGIN research-workflow -->'
 END = '<!-- END research-workflow -->'
@@ -49,9 +51,24 @@ def write_json(path, data):
     path.write_text(json.dumps(data, indent=2) + '\n')
 
 
+def package_files(package):
+    """Map installed names to their sources in a checkout or another snapshot."""
+    files = {name: package / name for name in CONTENTS}
+    launcher = package / 'research_workflow.py'
+    if launcher.is_file():
+        # Existing project instructions invoke .workflow/workflow.py.
+        files['workflow.py'] = launcher
+    return files
+
+
 def digest(package, selected=False):
-    """Hash package files; `selected` limits a source checkout to the kit contents."""
-    roots = [package / name for name in CONTENTS] if selected else [package]
+    """Map relative filenames to content hashes for snapshot comparisons.
+
+    A source checkout contributes only CONTENTS when selected=True. An
+    installed snapshot is scanned in full so unexpected files count as edits.
+    The manifest itself, Git metadata and Python caches are excluded.
+    """
+    roots = package_files(package).values() if selected else [package]
     files = [p for root in roots for p in ([root] if root.is_file() else root.rglob('*'))]
     return {str(p.relative_to(package)): hashlib.sha256(p.read_bytes()).hexdigest()
             for p in sorted(files) if p.is_file() and not any(x in {'__pycache__', '.git'}
@@ -63,7 +80,8 @@ def source_revision(package):
     try:
         # Only the kit's own repository counts, not a project repository around a snapshot.
         if (Path(git(package, 'rev-parse', '--show-toplevel')).resolve() == package
-                and not git(package, 'status', '--porcelain', '--untracked-files=all', '--', *CONTENTS)):
+                and not git(package, 'status', '--porcelain', '--untracked-files=all', '--',
+                            *(path.name for path in package_files(package).values()))):
             return git(package, 'rev-parse', 'HEAD')
     except (OSError, subprocess.SubprocessError):
         pass
@@ -147,9 +165,16 @@ def status(root):
 
 def install(root, source_package=PACKAGE, origin=DEFAULT_SOURCE, revision='development', pin='',
             editable=False, verified=False, metadata=None):
+    """Attach the kit or replace a managed snapshot in an existing project root.
+
+    source_package supplies the files for this installation. origin is the Git
+    source saved for future updates. The selected release's internal installer
+    receives verified=True after the installed version has checked ownership.
+    """
     root = root.resolve(strict=True)
     source_package = source_package.resolve(strict=True)
-    if not (source_package / 'workflow.py').is_file():
+    files = package_files(source_package)
+    if not files['workflow.py'].is_file():
         raise ValueError('Source is not a research workflow package')
     if not verified:
         # During an update the calling version already checked the package with the
@@ -169,18 +194,18 @@ def install(root, source_package=PACKAGE, origin=DEFAULT_SOURCE, revision='devel
     config.setdefault('title', root.name)
     config.setdefault('author', '')
     config.update(metadata or {})
-    # Stage before replacing the owned package; retain a recoverable backup on failure.
+    # Stage on the target filesystem so the directory swaps use rename. Keep
+    # the previous package until the new workflow.json has been written.
     with tempfile.TemporaryDirectory(prefix='.workflow-install-', dir=root) as temporary:
         stage = Path(temporary) / 'package'
         stage.mkdir()
         if editable:
             # Link only the kit contents, so a pilot sees what a snapshot contains.
-            for name in CONTENTS:
-                if (source_package / name).exists():
-                    (stage / name).symlink_to(source_package / name)
+            for name, original in files.items():
+                if original.exists():
+                    (stage / name).symlink_to(original)
         else:
-            for name in CONTENTS:
-                original = source_package / name
+            for name, original in files.items():
                 if original.is_dir():
                     shutil.copytree(original, stage / name, ignore=shutil.ignore_patterns('__pycache__'))
                 else:
@@ -203,6 +228,7 @@ def install(root, source_package=PACKAGE, origin=DEFAULT_SOURCE, revision='devel
 
 
 def release(tags):
+    """Select the greatest numeric major.minor.patch tag, allowing a leading v."""
     versions = [(tuple(map(int, match.groups())), tag) for tag in tags if (match := VERSION.fullmatch(tag))]
     if not versions:
         raise ValueError('No stable release tags available; use update --to REF explicitly.')
@@ -210,6 +236,11 @@ def release(tags):
 
 
 def update(root, to=None, unpin=False, source=None, dry_run=False):
+    """Resolve the requested pin or latest release and run its installer.
+
+    A dry run still checks local ownership and resolves the revision in a
+    temporary clone. It returns before invoking the installer.
+    """
     config = read_json(root / 'workflow.json')
     ensure_owned(root)
     origin = source or config.get('source', DEFAULT_SOURCE)
@@ -247,6 +278,11 @@ def update(root, to=None, unpin=False, source=None, dry_run=False):
 
 
 def add(root, component):
+    """Render a component using the project's metadata and this kit's templates.
+
+    A new manuscript or shared repository requires a fresh directory. Response
+    and outreach files can join an existing manuscript if their paths are free.
+    """
     config = read_json(root / 'workflow.json')
     destinations = {'manuscript': 'manuscript', 'repository': 'repository',
                     'outreach': 'manuscript/outreach', 'response': 'manuscript/submission'}
@@ -282,11 +318,12 @@ def add(root, component):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--root', type=Path, default=Path.cwd())
+    parser.add_argument('--root', type=Path, default=Path.cwd(), help='project directory (default: current directory)')
     commands = parser.add_subparsers(dest='command', required=True)
     adopt = commands.add_parser('adopt', help='Attach to an existing project without restructuring it')
     adopt.add_argument('--editable', type=Path, help='Link a pilot project to a development checkout or runtime folder')
-    adopt.add_argument('--source', default=DEFAULT_SOURCE)
+    adopt.add_argument('--source', default=DEFAULT_SOURCE,
+                       help='Git URL or local repository to record for future updates')
     adopt.add_argument('--title', help='project title, used by optional components')
     adopt.add_argument('--author', help='project authors, used by optional components')
     commands.add_parser('status', help='Show the installed version and local changes, offline')

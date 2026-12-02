@@ -11,6 +11,7 @@ CENTRAL = [ROOT / 'skills/research-setup', ROOT / 'skills/manuscript-preflight']
 
 
 def main():
+    """Handle central skill registration and forward other commands to their CLI."""
     parser = argparse.ArgumentParser(description=__doc__)
     commands = parser.add_subparsers(dest='command', required=True)
     install = commands.add_parser('install', help='Register the central skills once for your agent')
@@ -20,6 +21,8 @@ def main():
                         add_help=False)
     for name in ['adopt', 'status', 'update', 'add']:
         commands.add_parser(name, help=f'Run {name} in the current project', add_help=False)
+    # Each child parser owns its flags and help text. Forward its arguments
+    # verbatim so an older launcher can run a newer project's commands.
     args, rest = parser.parse_known_args()
     if args.command == 'install':
         if rest:
@@ -47,7 +50,8 @@ def main():
     if args.command == 'init':
         script = ROOT / 'tools/init_project.py'
     else:
-        # Commands for an existing project run its own pinned snapshot, not this checkout.
+        # Adoption needs the kit before a snapshot exists. Once attached, the
+        # project's snapshot supplies the implementation of add, status and update.
         local = Path.cwd() / '.workflow/tools/workflow.py'
         script = local if args.command != 'adopt' and local.is_file() else ROOT / 'tools/workflow.py'
     command = [sys.executable, str(script)]

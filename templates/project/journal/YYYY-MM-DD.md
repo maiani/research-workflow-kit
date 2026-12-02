@@ -9,4 +9,4 @@ _First entry — no previous session._
 
 ## {{ DATE_ISO }} — Initial setup
 
-Project initialized by `workflow.py init` from the research-paper template.
+Project initialized by `research_workflow.py init` from the research-paper template.

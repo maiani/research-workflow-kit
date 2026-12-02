@@ -1,13 +1,14 @@
 ---
 name: research-setup
-description: Initialize a minimal research project or adopt the shared research workflow in an existing project, preserving scientific content and local conventions. Use when the user asks to start, set up, or bootstrap a research or paper project, or to adopt or attach the research workflow in an existing project.
+description: Start a research project in an empty directory or adopt the workflow in an existing project while preserving its files and local conventions.
 ---
 
 # Set Up a Research Workflow
 
 Resolve this SKILL.md through any symlink. The kit root is two directories above
-its containing folder and holds workflow.py, tools/, and templates/.
-Keep the complete kit together; individual skill folders are not standalone.
+its containing folder. Use `research_workflow.py` from a kit checkout. Inside
+an installed `.workflow/` snapshot the same launcher is named `workflow.py`.
+Keep the complete kit together for setup.
 
 ## Existing projects
 
@@ -15,19 +16,14 @@ When asked to adopt the workflow, inspect the project's instructions and reposit
 boundaries first. Run from its root:
 
 ```sh
-python <kit-root>/workflow.py adopt [--title "<title>"] [--author "<authors>"]
+python <kit-root>/research_workflow.py adopt [--title "<title>"] [--author "<authors>"]
 ```
 
-Pass the title and authors when known; optional components use them later.
-Only this setup skill and manuscript-preflight are registered centrally. Adoption
-installs a pinned copy of the method, including the research, repository, and
-manuscript skills, and adds a short AGENTS.md block routing to it, without
-creating project folders or replacing existing instructions. Local rules remain
-overrides; review conflicting old defaults selectively. Adoption does not
-authorize changes to models, environments, manuscript settings, remotes, or
-publication status.
-Use `adopt --editable /path/to/development-checkout` only when a pilot project is
-explicitly intended to follow development changes immediately.
+Pass known titles and authors for future components. Adoption adds a pinned
+snapshot and an `AGENTS.md` pointer. Preserve local rules and review conflicting
+old defaults individually. Adoption alone grants no permission to change
+science, environments, manuscript settings, remotes, or publication status.
+Use `--editable /path/to/checkout` only for an explicitly designated pilot.
 
 ## New projects
 
@@ -42,7 +38,7 @@ any directory rename. Ask about an existing Overleaf project when manuscript wor
 is part of the current task; do not require future publication choices to begin.
 
 ```sh
-python <kit-root>/workflow.py init "$PWD" \
+python <kit-root>/research_workflow.py init "$PWD" \
   --title "<title>" --author "<authors>" --desc "<objective>" \
   [--rename-to "<confirmed-slug>"] [--overleaf-url "<url-or-id>"]
 ```
@@ -51,30 +47,14 @@ Quote each value. Setup needs only Python 3.11+ and Git. It commits the private
 root repository locally. Pass `--commit` to also commit new nested repositories,
 only with explicit authorization; never commit into an Overleaf checkout.
 
-Default setup creates the project context, private workspace, bibliography,
-journal, and shared package. Add `--manuscript` or `--repository` only if that work
-is needed now. An Overleaf URL implies manuscript setup and preserves the remote
-as authoritative, named `overleaf`. Do not create remotes or publish without an
-explicit request.
+Add `--manuscript` or `--repository` when needed. An Overleaf URL implies
+`--manuscript` and preserves the authoritative remote as `overleaf`.
+Remote creation and publication require explicit authorization.
 
 ## Verify and continue
 
-Read the generated AGENTS.md explicitly. Check project metadata, the dated journal,
-bibliography, and installed shared package. Confirm that any requested manuscript
-or artifact repository has an independent Git root and is excluded from root Git.
-No optional outreach, response, slides, or scratch directories should be created
-without a current need. Tests stay in the kit source; shared tools remain inside
-the hidden method snapshot, outside the visible project scaffold.
-
-Continue the user's actual research task with the skill that
-`.workflow/conventions.md` names for it. Update project.md and the journal with
-the objective, evidence, and next action. Explain optional setup only as it
-becomes relevant:
-
-```sh
-python .workflow/workflow.py add manuscript
-python .workflow/workflow.py add repository
-```
-
-Local project instructions override the shared skills. Updates refresh the method
-only; existing scientific files and build configuration remain project-owned.
+Read the project's `AGENTS.md`. Check the installed snapshot and metadata.
+After initialization, also verify the dated journal, bibliography, and independent
+Git roots for any requested components. Confirm root Git excludes them.
+Continue the research task using `.workflow/conventions.md` and record the
+objective, evidence, and next action in the project context and journal.

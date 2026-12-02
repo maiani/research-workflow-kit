@@ -5,10 +5,8 @@ description: Draft or revise a research manuscript, referee response, or manuscr
 
 # Research Manuscript
 
-Read project context, the latest journal, and `.workflow/conventions.md`.
-Preserve collaborator edits and the authoritative manuscript repository. Trace
-substantive claims to evidence; keep unverified interpretations explicit and
-preserve unresolved author decisions.
+Preserve collaborator edits. Trace substantive claims to evidence and flag
+unverified interpretations and unresolved author decisions.
 
 ## Set up and build
 
@@ -18,10 +16,9 @@ preserve unresolved author decisions.
 - Run `latexmk` (or `just build`) from `manuscript/`; `.latexmkrc` selects the main
   file. Use `latexmk other.tex` for supplemental material or
   `latexmk submission/response.tex` for a response letter.
-- Build products go to `aux/` and `out/`, both ignored by Git; keep them for
-  incremental builds. `just clean` removes auxiliary files and `just clean-all`
-  also removes PDFs; both accept source filenames. `just watch` previews
-  continuously. Overleaf uses its own build paths and does not run Just recipes.
+- Keep `aux/` and `out/` for incremental builds. `just clean` keeps PDFs,
+  `just clean-all` also removes them, and both accept filenames. `just watch`
+  previews continuously. Overleaf uses its own paths and build commands.
 - Inspect the rendered output. Changes to build settings, formatting, or dependency
   locks are separate project changes.
 
@@ -45,11 +42,7 @@ preserve unresolved author decisions.
   `python .workflow/workflow.py add response` adds a starting template under
   `manuscript/submission/`. Map each response to manuscript edits and evidence.
 
-## Pre-submission audit
-
-For an editorial and submission-readiness audit near submission, use
-[manuscript-preflight](../manuscript-preflight/SKILL.md). Run it again when needed
-to recheck corrections; it is not part of every manuscript edit or build.
+For a submission audit or a recheck after corrections, use `manuscript-preflight`.
 
 ## Outreach
 

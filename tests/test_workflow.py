@@ -66,7 +66,7 @@ class WorkflowTests(unittest.TestCase):
         return repo, revisions
 
     def test_system_install_and_project_adoption(self):
-        entry = SKILL / 'workflow.py'
+        entry = SKILL / 'research_workflow.py'
         skills = self.base / 'system-skills'
         command = [sys.executable, str(entry), 'install', '--skills-dir', str(skills)]
         for _ in range(2):
@@ -209,9 +209,20 @@ class WorkflowTests(unittest.TestCase):
         self.run_cli('adopt', '--author', 'A. Author')
         readme = self.project / '.workflow/templates/repository/README.md'
         readme.write_text('Pinned project template\n')
-        subprocess.run([sys.executable, str(SKILL / 'workflow.py'), 'add', 'repository'],
+        subprocess.run([sys.executable, str(SKILL / 'research_workflow.py'), 'add', 'repository'],
                        cwd=self.project, check=True, capture_output=True, env=self.env)
         self.assertEqual((self.project / 'repository/README.md').read_text(), 'Pinned project template\n')
+
+    def test_installed_launcher_can_adopt_another_project(self):
+        self.run_cli('adopt')
+        launcher = self.project / '.workflow/workflow.py'
+        other = self.base / 'second-project'
+        other.mkdir()
+        subprocess.run([sys.executable, str(launcher), 'adopt'], cwd=other, check=True,
+                       capture_output=True)
+        result = subprocess.run([sys.executable, str(other / '.workflow/workflow.py'), 'status'],
+                                cwd=other, check=True, text=True, capture_output=True)
+        self.assertIn('matches the installed revision', result.stdout)
 
     def test_update_handoff_trusts_the_calling_version(self):
         self.run_cli('adopt')
@@ -227,6 +238,7 @@ class WorkflowTests(unittest.TestCase):
         package = self.project / '.workflow'
         # Only the kit files are linked, not the checkout's history, tests, or docs.
         self.assertFalse(package.is_symlink())
+        self.assertEqual((package / 'workflow.py').resolve(), PACKAGE / 'research_workflow.py')
         self.assertTrue((package / 'conventions.md').is_symlink())
         for absent in ['.git', 'tests', 'README.md', 'AGENTS.md']:
             self.assertFalse((package / absent).exists())

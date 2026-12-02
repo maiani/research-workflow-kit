@@ -1,8 +1,5 @@
 # {{ PROJECT_TITLE }}
 
-Agent instructions for this research project, shared by all agents; read this file
-explicitly if your client does not load it automatically.
-
 {{ WORKFLOW_BLOCK }}
 
 ## Project layout
@@ -16,11 +13,7 @@ explicitly if your client does not load it automatically.
 | `repository/` | Promoted, reproducible code and accompanying material | nested `{{ PROJECT_SLUG }}-repository` | Collaborators; public on release |
 | `manuscript/` | Authoritative manuscript source; an `overleaf` remote is authoritative | nested `{{ PROJECT_SLUG }}-manuscript` | Co-authors; public on submission |
 
-The root repository is `{{ PROJECT_SLUG }}`. `repository/` and `manuscript/` are
-independent repositories, excluded from the root and never submodules; create them
-only when that work starts, with `python .workflow/workflow.py add repository` or
-`add manuscript`. Results flow one way: `workspace/` → author approval →
-`repository/` → `manuscript/`.
+The private root repository is `{{ PROJECT_SLUG }}`.
 
 ## Project-specific instructions
 

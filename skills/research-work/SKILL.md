@@ -1,21 +1,18 @@
 ---
 name: research-work
-description: Develop and verify research calculations, numerical experiments, code, and figures in a project that uses the shared research workflow.
+description: Develop and verify calculations, numerical experiments, research code, notebooks, and plots in either the private workspace or the shared repository.
 ---
 
 # Research Work
 
-Read project context, the latest journal, and `.workflow/conventions.md`.
-Establish the current objective and acceptance criteria before expanding a
-calculation. Reuse the existing model and evidence.
+Define the target and checks before expanding a calculation.
 
 ## Develop and verify
 
 - Check prior work before making novelty claims. Record assumptions, units, bases,
   observables, and competing explanations where they affect the result.
-- Distinguish hypotheses, numerical evidence, and established results. Validate
-  with relevant limits, convergence checks, or independent calculations rather
-  than judging success from an attractive plot.
+- Validate results against relevant limits, convergence checks, or independent
+  calculations.
 - Keep analytic checks in self-contained scripts that end with `assert`-style
   comparisons against the closed-form results stated in the paper.
 
@@ -26,26 +23,31 @@ calculation. Reuse the existing model and evidence.
 - When signs, bases, units, or normalizations become nontrivial, record them in one
   conventions note linked from `project.md`. Check physical invariants when
   changing conventions across code, manuscript, and figures.
-- For figures, read [figures.md](figures.md).
+- For exploratory plots in `workspace/`, use the existing plotting tools and
+  stop when the plot answers the research question. Saving it with the experiment
+  needs no figure guide, FigWorks skill, or presentation polish.
+- When a plot will appear in `repository/` (including notebook output), a paper,
+  or a presentation, read the relevant part of [figures.md](figures.md). Use it
+  also for a requested FigWorks composition.
+- With Matplotlib, plot and label through the axes and save through the figure.
+  Reserve pyplot for figure creation, style selection, and rcParams reads.
 
 ## Environments
 
-- Use the Python environment of the normal shell unless the project specifies
-  another. Do not create a virtual environment per project or experiment, and do
-  not borrow one from an unrelated project.
-- Prefer uv when dependency management is needed, but avoid `uv run`, `uv sync`,
-  and `uv add` during exploration: they create `.venv/` or resolve dependencies.
-  Keep an existing project's manager unless migration is requested.
-- Add only dependencies the code uses. Record useful versions and commands with
-  important results; defer exact locking to codebase release.
-- If a package is missing, report it and ask before changing a shared environment.
-  Do not substitute vendored code, rewrite working code to avoid the dependency,
-  force system installs, or use `--break-system-packages`. A demonstrated conflict
-  may justify an isolated environment, agreed with the user.
+- Use the project's specified Python or the normal shell environment. Avoid
+  creating environments per project or experiment or borrowing an unrelated one.
+- Keep the existing dependency manager unless migration is requested. Prefer uv
+  for new projects. During exploration, avoid `uv run`, `uv sync`, and `uv add`:
+  they create environments or resolve dependencies. Lock at release.
+- Record commands and relevant versions with important results. Declare only
+  dependencies the code uses.
+- Report missing packages and ask before changing a shared environment. Avoid
+  vendoring, rewriting working code around missing packages, forced installs,
+  and `--break-system-packages`. Agree on isolation for demonstrated conflicts.
 
 ## Bibliography
 
-The project bibliography is a superset of the manuscript's. Manage it with
+Manage the project bibliography with
 [pynakes](https://github.com/maiani/pynakes) when available; `pynakes capabilities`
 lists the installed commands:
 

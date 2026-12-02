@@ -1,7 +1,24 @@
-# Academic Research Workflow changelog
+# Research Workflow Kit changelog
 
 This file records changes to the research workflow itself, independently of any
 paper, dataset, or public-code release created from the template.
+
+## Unreleased
+
+- Renamed the GitHub repository to
+  [maiani/research-workflow-kit](https://github.com/maiani/research-workflow-kit).
+  Installation examples and the default update source use the new URL.
+- The checkout launcher is now `research_workflow.py`. Use that name in scripts
+  that call the central checkout. Installed snapshots keep their
+  `.workflow/workflow.py` command. For an existing editable pilot whose launcher
+  link points to the old checkout filename, retarget that link to
+  `research_workflow.py` in the same checkout.
+- Routine notebook edits use the research skill even in `repository/`.
+  Exploratory plots in `workspace/` use the existing plotting tools. Figures
+  shared with collaborators get a readability and reproduction check.
+- Removed repeated instructions across the skills, editorial checklist, and
+  project template. Expanded CLI help and documented how updates check
+  snapshot ownership and hand installation over to the selected revision.
 
 ## 3.3.0 — 2026-11-24
 

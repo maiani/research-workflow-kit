@@ -6,7 +6,7 @@ Python commands, and `templates/` the files they copy into projects: `project/`
 for `init` and the optional components added with `add`. `conventions.md` holds
 shared rules and names the task skills.
 
-`workflow.py install` registers two skills centrally: `research-setup`, and
+`research_workflow.py install` registers two skills centrally: `research-setup`, and
 `manuscript-preflight`, which also works outside workflow projects. Projects reach
 `research-work`, `research-repository`, `research-manuscript`, and
 `manuscript-preflight` through their pinned `.workflow/` snapshot: the AGENTS.md
@@ -49,7 +49,7 @@ Use `AGENTS.md` as the single instructions file; do not create client aliases.
 Validate setup without requiring scientific or TeX dependencies:
 
 ```sh
-python workflow.py init --check
+python research_workflow.py init --check
 python -m unittest discover -s tests -v
 ```
 

@@ -41,7 +41,13 @@ silently dropped.
 Each root's build log is read from the $aux_dir (else $out_dir) set in the
 nearest latexmkrc, else from beside the root; --log-dir overrides both.
 
-Exit code is 1 if any ERROR-severity finding is reported, else 0.
+With --json, the report lists roots, skipped_roots, files_scanned and findings.
+Each finding has a severity, category, message, file and line. The file or
+line can be null when a finding applies more broadly.
+
+Completed audits exit with 1 for ERROR findings or 0 for warnings, information
+and clean reports. Invalid arguments, a missing --main file or an empty TeX
+corpus give exit code 2.
 Only the Python standard library is required.
 """
 
@@ -240,6 +246,8 @@ def math_map(code, carry):
 
 
 class Findings:
+    """Collect distinct diagnostics across roots that may share source files."""
+
     SEVERITIES = ("ERROR", "WARN", "INFO")
 
     def __init__(self):
@@ -895,6 +903,12 @@ def choose_roots(candidates, latexmk_names, findings):
 
 
 def audit_root(root, dir_bibs, findings, parsed_bibs, log):
+    """Check one manuscript with its own label and citation namespaces.
+
+    Roots can share a bibliography, so parsed_bibs caches definitions by
+    resolved path. Only definitions from this root's bibliographies enter
+    its citation check. The caller combines results for bundle-wide checks.
+    """
     ctx = RootContext(root)
     closure = resolve_closure(root, findings)
     for f in closure:

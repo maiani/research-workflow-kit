@@ -1,78 +1,71 @@
 # Shared Research Conventions
 
-Keep scientific assumptions and project-specific decisions in the project.
-
 ## Task skills
 
-Read the skill for the current task, and its linked references only when needed:
+Choose the skill for the work requested. Read another when the task reaches
+that step. Reuse guidance already in the session.
 
-- Research, calculations, code, and figures, wherever the code lives:
+- Research calculations, notebook edits, code, and plots, including in `repository/`:
   `.workflow/skills/research-work/SKILL.md`
-- Shared repository: promotion, organization, collaboration, and codebase releases:
+- Promoting a result, organizing the shared repository, integrating collaborators'
+  changes, or preparing a code release:
   `.workflow/skills/research-repository/SKILL.md`
 - Manuscript, referee responses, and outreach:
   `.workflow/skills/research-manuscript/SKILL.md`
 - Pre-submission editorial audit and follow-up checks:
   `.workflow/skills/manuscript-preflight/SKILL.md`
 
+Keep progress updates about the work itself. Routine skill selection and
+unrelated working-tree edits need no announcement. Flag overlapping edits
+when they affect what you can safely change.
+
 ## Session continuity
 
-Read project.md and the latest dated journal, `journal/YYYY-MM-DD.md`. Open older
-entries only when the latest handoff is insufficient. When starting a new day,
-create its file beginning with a `## Previous session` summary of at most about
-eight lines. Re-read before appending; never rewrite the summary or other entries.
+Read `project.md` and the latest `journal/YYYY-MM-DD.md`. Consult older entries
+only for missing context. Start each day's file with a `## Previous session`
+summary of at most about eight lines. Re-read before appending. Preserve all
+previous entries and the opening summary.
 
-Begin each entry you write with `Model: <ID> · Harness: <client version> ·
-Session: <ID>`, writing `unknown` rather than guessing. Mark the author's
-decisions and authorizations as theirs.
-
-Keep entries concise: decisions, verification, blockers, and next action. Keep
-detailed evidence beside the work and link it. Keep project.md current with the
-objective, stage, next action, and evidence links.
+Begin each entry with `Model: <ID> · Harness: <client version> · Session: <ID>`.
+Use `unknown` for missing values. Attribute the author's decisions and approvals.
+Record decisions, checks, blockers, and next action. Link to detailed evidence stored beside the work. Keep the objective, stage, next action, and evidence links
+current in `project.md`.
 
 ## Boundaries and evidence
 
-- `workspace/` holds private exploration and is never shared. Create scratch
-  directories there when needed, not in a system temporary directory, so the
-  evidence survives; leave inputs, commands, outputs, and a concise conclusion
-  with each experiment.
-- Add every useful external scholarly source you consult to the project
-  bibliography (`bibliography/<slug>.bib` by default), even before it is cited.
-- `repository/`, when needed, is an independent Git repository for reproducible
-  shared artifacts. It must not depend on private workspace/ files.
-- `manuscript/`, when needed, is an independent authoritative manuscript Git
-  repository. An existing Overleaf project stays authoritative: preserve its
-  content and its `overleaf` remote. An authorized GitHub mirror uses `github`.
-  Do not create submodules.
-- The root repository holds private context, bibliography, and journal. Commit
-  it locally after each journal entry, naming the entry in the message, and
-  leave large generated data untracked. Commit in nested repositories only when
-  authorized, and keep them excluded from root Git.
-- Name remote repositories `<slug>`, `<slug>-repository`, and `<slug>-manuscript`
-  under one GitHub account or organization, and create them only when authorized.
-- New results remain hypotheses until verified analytically or numerically;
-  report honestly when an effect is fragile. Distinguish independent checks from
-  repeated claims, noting who ran each check; a rerun in the same session is not
-  independent. Record disagreements.
-- Promotion from private work to shared artifacts is the author's decision; the
-  flow is workspace/ → repository/ → manuscript/.
-- Change shared code on a branch; only authorized public revisions reach main.
-  Publication, pushes, and external uploads require explicit authorization.
+- Keep `workspace/` private. Store experiments and scratch work there with
+  their inputs, commands, outputs, and a short conclusion.
+- Add useful scholarly sources as you consult them to `bibliography/<slug>.bib`,
+  including sources the manuscript does not yet cite.
+- Keep `repository/` and `manuscript/` as independent Git repositories,
+  excluded from root Git. Never add them as submodules.
+- Shared code must run without private files. Polish changes in `repository/`
+  so collaborators can run the code, follow notebooks and docs, and interpret figures.
+  The author decides what moves from `workspace/` to `repository/` to `manuscript/`.
+- Preserve the authoritative manuscript. For Overleaf, preserve its content and
+  `overleaf` remote. Name an authorized GitHub mirror `github`.
+- After each journal entry, commit the private root locally and name the entry
+  in the commit message. Leave large generated data untracked. Nested commits
+  require authorization.
+- Create remotes only when authorized. Use one GitHub account or organization
+  and the names `<slug>`, `<slug>-repository`, and `<slug>-manuscript`.
+- Treat results as hypotheses until verified analytically or numerically. Record
+  who checked each result, disagreements, and fragile effects. A rerun in the
+  same session is not an independent check.
+- Change shared code on a branch. Only authorized public revisions reach
+  `main`. Publication, pushes, and external uploads require explicit approval.
 
 ## Create structure when needed
 
-The default scaffold is context, private workspace, bibliography, and journal.
 Use `python .workflow/workflow.py add manuscript`, `add repository`, `add response`,
-or `add outreach` when that work starts; existing folders and files are preserved.
-Create talk or slide material only for an actual requested deliverable. No
-placeholder folders are needed for future stages.
+or `add outreach` when that work starts. Create slides only for a requested talk
+or slide deliverable.
 
 ## Workflow updates
 
-Update the workflow only when the user asks. An update replaces only
-`.workflow/`: never change scientific environments, models, manuscript files, or
-build settings as part of it. Record the workflow version (`version` in
-workflow.json) when it matters for reproducibility.
+Update the kit only on request. Preserve project files, scientific environments,
+and build settings. Record `version` from `workflow.json` when it matters for
+reproducibility.
 
 When work reveals a reusable lesson, improve the kit's development checkout
 without project data, validate it, and record the lesson in the journal. Release

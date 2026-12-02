@@ -1,8 +1,8 @@
 # Research Workflow Kit
 
-An agent-neutral, updateable research method with a small project initializer.
-The kit supplies shared skills and tools; each project owns its scientific
-choices, evidence, manuscript, environments, and local instructions.
+Portable skills and project conventions for AI-assisted scientific research,
+from exploratory calculations to manuscript preparation. Each project owns its
+scientific choices, evidence, manuscript, environments, and local instructions.
 
 Install the kit once on your computer, then adopt it only in the projects where
 it is useful. The central checkout supplies the `research-setup` skill, and
@@ -15,7 +15,7 @@ central checkout once initialized or adopted.
 Give your agent this request:
 
 > Install the research workflow from
-> <https://github.com/maiani/research-project-template> on this computer. Read its
+> <https://github.com/maiani/research-workflow-kit> on this computer. Read its
 > README, reuse an existing checkout if present, and register its skills for
 > my agent. Do not initialize or modify any research project yet.
 
@@ -27,13 +27,13 @@ For agents carrying out installation, clone once into a persistent location,
 then run the top-level entry point:
 
 ```sh
-git clone https://github.com/maiani/research-project-template.git \
+git clone https://github.com/maiani/research-workflow-kit.git \
   "$HOME/.local/share/research-workflow"
-python "$HOME/.local/share/research-workflow/workflow.py" install
+python "$HOME/.local/share/research-workflow/research_workflow.py" install
 ```
 
 The default skill directory is `~/.agents/skills/`. Use
-`python workflow.py install --skills-dir PATH` for a different agent's configured
+`python research_workflow.py install --skills-dir PATH` for a different agent's configured
 skill directory; for Claude Code, that is `--skills-dir ~/.claude/skills`.
 The installer links both skills to this checkout: keep the checkout in place.
 It preserves existing installations and is safe to rerun. If links are
@@ -60,7 +60,7 @@ agent to `.workflow/conventions.md`, which names the skill for each task.
 Create an empty project folder and run:
 
 ```sh
-python /path/to/research-project-template/workflow.py init /path/to/project \
+python /path/to/research-workflow-kit/research_workflow.py init /path/to/project \
   --title "Project title" --author "Author"
 ```
 
@@ -90,7 +90,7 @@ existing folders; existing files are never overwritten.
 From the existing project root:
 
 ```sh
-python /path/to/research-project-template/workflow.py adopt \
+python /path/to/research-workflow-kit/research_workflow.py adopt \
   --title "Project title" --author "Author"
 ```
 
@@ -114,11 +114,20 @@ skills/
 conventions.md          shared rules and routing to the skills
 tools/                  the kit's Python commands
 templates/              project files for `init` and optional components for `add`
-workflow.py             install, init, adopt, and project commands
+research_workflow.py    install, init, adopt, and project commands
 ```
 
-The rules themselves live in `conventions.md` and the skills; this README only
-describes how to install and run the kit.
+### How the commands fit together
+
+Use `research_workflow.py` in a kit checkout. Projects install that launcher
+as `.workflow/workflow.py` so their existing commands keep working.
+
+| When you run | Where the work happens |
+| --- | --- |
+| `install` | The [launcher](research_workflow.py) links the two central skills into the agent's skill directory. |
+| `init` | The [initializer](tools/init_project.py) renders the scaffold, installs the kit into it, and prepares any requested components in a temporary directory. It copies the prepared project into the target before making initial commits. |
+| `adopt` | The [project manager](tools/workflow.py) attaches the kit to the current directory and records project metadata for later commands. |
+| `add`, `status`, `update` | From an attached project's root, the launcher delegates to that project's copy of the manager. This keeps command behavior tied to the installed revision. |
 
 ## Updates
 
@@ -143,13 +152,15 @@ installed, since the selected release may be older. `status` works offline: it
 shows the installed version and pin, and whether `.workflow/` has local changes
 that would make an update refuse.
 
-Updates run the selected version's installer and refuse to replace a modified
-`.workflow/`. They change only `.workflow/`, never project instructions,
-scientific code, data, environments, dependency locks, or manuscript
-configuration; compare `.workflow/templates/` manually when you want a newer
-configuration. The central `workflow.py` forwards project commands to the
-project's own snapshot, so its pin always applies. Keep `workflow.json` and
-`.workflow/` in project version control. Versions
+Before an update, the installed manager compares the files in `.workflow/`
+with the hashes in `.workflow/installed.json`. If files were added, edited, or
+removed, it stops so you can review those changes. After this check, the
+selected revision's installer replaces the snapshot and updates `workflow.json`.
+The templates in the snapshot are available for future components. To bring a
+template change into an existing manuscript or code repository, compare it with
+the project's copy and apply the changes you want.
+
+Keep `workflow.json` and `.workflow/` in project version control. Versions
 before 3.0 cannot be selected with `--to`; 2.x projects adopt the workflow instead.
 
 ## Develop improvements across projects
@@ -157,8 +168,8 @@ before 3.0 cannot be selected with `--to`; 2.x projects adopt the workflow inste
 Use one pilot project with an editable installation:
 
 ```sh
-python /path/to/research-project-template/workflow.py adopt \
-  --editable /path/to/research-project-template
+python /path/to/research-workflow-kit/research_workflow.py adopt \
+  --editable /path/to/research-workflow-kit
 ```
 
 The pilot's `.workflow/` links to the checkout's kit files, so changes take effect
@@ -172,7 +183,7 @@ maintainer authorization; other projects then choose whether to update.
 ## Validation
 
 ```sh
-python workflow.py init --check
+python research_workflow.py init --check
 python -m unittest discover -s tests -v
 TEST_LATEX=1 python -m unittest discover -s tests -v
 ```
