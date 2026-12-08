@@ -5,6 +5,15 @@ paper, dataset, or public-code release created from the template.
 
 ## Unreleased
 
+- The repository skill suggests a layout to grow into: a model package,
+  per-figure `compute/` and `plots/` scripts sharing one stem, `analytics/`,
+  `notebooks/` for exploration, `tests/`, and a `figures.json` manifest as the
+  only figure list. It asks for `reproduce`, `replot`, `test`, and per-check
+  tasks, a short README with details in `REPRODUCING.md` and a figure guide,
+  and a credentials-free install before a public release. A new repository's
+  README shows this layout, and its `.gitignore` ignores `data/`, `figures/`,
+  and `validation/` instead of `plots/figures/`. Existing repositories are
+  unchanged.
 - Badness no longer formats BibTeX files, in the manuscript pre-commit hook
   or in `just format`. Its BibTeX style re-sorted and realigned bibliographies
   that Pynakes formats, so the two tools rewrote each other's output. The

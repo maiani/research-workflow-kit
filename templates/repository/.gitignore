@@ -16,9 +16,11 @@ dist/
 .coverage*
 htmlcov/
 
-# Notebooks and generated figures
+# Notebooks and generated outputs (rebuilt by the runner)
 .ipynb_checkpoints/
-plots/figures/
+data/
+figures/
+validation/
 
 # Editors and operating systems
 .DS_Store

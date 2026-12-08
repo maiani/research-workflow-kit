@@ -18,13 +18,37 @@ description: Promote approved research code to the project's shared repository, 
 
 ## Organize
 
-- Separate model code, figure generators, and analytic checks as needed.
+Grow toward this layout as results are promoted, creating each folder when it
+is first used:
+
+```text
+<package>/      model and observables, in descriptively named modules
+compute/        per figure: calculate, assert the result, save data/<stem>.npz
+plots/          per figure: load data/<stem>.npz and only draw
+analytics/      self-contained checks of the paper's closed forms
+notebooks/      exploration notebooks that import the package
+tests/          model and calculation tests
+figures.json    figure number → stem, scripts, and manuscript filename
+data/ figures/  generated outputs, ignored by Git
+```
+
+- Use one stem per figure across its scripts, data, and outputs, so a figure
+  can be redrawn without recomputing it. Schematics need only a plot script.
+- Notebooks explore and explain. Every result in the paper must also come
+  from `compute/` or `analytics/`, so reproduction never runs a notebook.
+- List figures only in the manifest. The runner reads it, the docs link to
+  it, and a test checks that each listed script exists.
+- Provide `reproduce`, `replot`, `test`, and one task per analytic check, with
+  options to run selected figures and to write into a new empty directory such
+  as `validation/`. Record package versions and output hashes with each run.
+- Keep the README to the layout, these commands, citation, and license. Give
+  each figure's panels, parameters, conventions, and approximate runtime in a
+  guide beside the plot scripts, and setup and clean runs in `REPRODUCING.md`.
 - Declare dependencies in `pyproject.toml` as shared code starts using them.
-  Defer locking until release.
-- Keep the README current: map each figure or analytic claim to its script and
-  shared model, with inputs, parameters, expected output, command, and
-  approximate runtime. For a cache, record the generating code version and how
-  to rebuild or invalidate it; a cache must not be the only source of a result.
+  Defer locking until release. Isolate optional or access-restricted
+  dependencies so the main results reproduce from public sources.
+- For a cache, record the generating code version and how to rebuild or
+  invalidate it; a cache must not be the only source of a result.
 
 ## Collaborate
 
@@ -43,6 +67,8 @@ uploading an archive.
   environment with `uv sync --locked` and `uv run --locked`. Include
   `pyproject.toml` and `uv.lock`. Retain other managers unless migration is
   requested.
+- Install and reproduce once with Git credentials disabled. A dependency that
+  then fails to install blocks a public release.
 - Document system tools, fonts, and hardware separately; the lockfile does not
   capture them. Preserve an existing release lock unless a change is
   intentional.

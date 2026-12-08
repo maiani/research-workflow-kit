@@ -2,7 +2,25 @@
 
 Shared material accompanying the manuscript. Promote only finalized code and
 material approved for sharing; this codebase must not depend on private files.
-Create analytics, model, plot, and documentation directories only as needed.
+
+## Repository structure
+
+Create each folder when it is first used and list only those that exist.
+Name `<package>/` after the model.
+
+```text
+.
+├── <package>/      model and observables
+├── compute/        figure calculations and their checks; write data/
+├── plots/          figure scripts that only draw from data/
+├── analytics/      self-contained checks of the closed-form results
+├── notebooks/      exploration notebooks, not needed to reproduce results
+├── tests/          model and calculation tests
+├── data/           generated numerical data (ignored by Git)
+├── figures/        generated figures (ignored by Git)
+├── figures.json    figure-to-source manifest
+└── pyproject.toml  dependencies
+```
 
 ## Development
 
@@ -38,13 +56,12 @@ used. Dependency upgrades after release are deliberate changes with validation.
 
 ## Reproducible results
 
-Map each figure or analytic claim to its script and shared model. Record inputs,
-parameters, expected outputs, commands, and approximate runtime. For cached
-results, record the code version and how to rebuild or invalidate the cache. A
-cache must not be the only surviving source of a result.
-
-Keep editable figures and inspect exported versions. Document figure tooling and
-any system requirements that are not captured by the Python lockfile.
+`figures.json` maps each manuscript figure to its scripts, and `plots/README.md`
+gives each figure's panels, parameters, conventions, and approximate runtime.
+`REPRODUCING.md` covers setup, clean runs, figure tooling, and system
+requirements that the Python lockfile does not capture. For cached results,
+record the code version and how to rebuild or invalidate the cache. A cache
+must not be the only surviving source of a result.
 
 ## Citation
 
