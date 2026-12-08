@@ -7,8 +7,8 @@ Create analytics, model, plot, and documentation directories only as needed.
 ## Development
 
 Run scripts with the Python environment you already use; no virtual environment
-or lockfile is needed to start. `pyproject.toml` starts with no dependencies: add
-only what this codebase uses, and lock them when preparing a release.
+or lockfile is needed to start. `pyproject.toml` starts with no dependencies:
+add only what this codebase uses, and lock them when preparing a release.
 
 ## Release preparation
 
@@ -21,10 +21,11 @@ uv sync --locked
 uv run --locked python path/to/verification_script.py
 ```
 
-Replace the example script path with this codebase's actual verification command.
-Run this verification in a clean checkout or fresh environment. Check the results
-against the manuscript, then include `pyproject.toml` and `uv.lock` in the release.
-Keep `.venv/` untracked. Later reproduction uses the checked-in lockfile:
+Replace the example script path with this codebase's actual verification
+command. Run this verification in a clean checkout or fresh environment. Check
+the results against the manuscript, then include `pyproject.toml` and `uv.lock`
+in the release. Keep `.venv/` untracked. Later reproduction uses the checked-in
+lockfile:
 
 ```sh
 uv sync --locked
@@ -38,9 +39,9 @@ used. Dependency upgrades after release are deliberate changes with validation.
 ## Reproducible results
 
 Map each figure or analytic claim to its script and shared model. Record inputs,
-parameters, expected outputs, commands, and approximate runtime. For cached results,
-record the code version and how to rebuild or invalidate the cache. A cache must
-not be the only surviving source of a result.
+parameters, expected outputs, commands, and approximate runtime. For cached
+results, record the code version and how to rebuild or invalidate the cache. A
+cache must not be the only surviving source of a result.
 
 Keep editable figures and inspect exported versions. Document figure tooling and
 any system requirements that are not captured by the Python lockfile.

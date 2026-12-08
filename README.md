@@ -20,8 +20,8 @@ Give your agent this request:
 > my agent. Do not initialize or modify any research project yet.
 
 The agent needs local file and command access, Python 3.11+, Git, and access to
-that repository. No uv, virtual environment, or scientific packages are needed to
-install, initialize, or adopt the workflow.
+that repository. No uv, virtual environment, or scientific packages are needed
+to install, initialize, or adopt the workflow.
 
 For agents carrying out installation, clone once into a persistent location,
 then run the top-level entry point:
@@ -33,12 +33,12 @@ python "$HOME/.local/share/research-workflow/research_workflow.py" install
 ```
 
 The default skill directory is `~/.agents/skills/`. Use
-`python research_workflow.py install --skills-dir PATH` for a different agent's configured
-skill directory; for Claude Code, that is `--skills-dir ~/.claude/skills`.
-The installer links both skills to this checkout: keep the checkout in place.
-It preserves existing installations and is safe to rerun. If links are
-unavailable, keep the complete kit checkout and ask the agent to read
-`skills/research-setup/SKILL.md` explicitly.
+`python research_workflow.py install --skills-dir PATH` for a different agent's
+configured skill directory; for Claude Code, that is
+`--skills-dir ~/.claude/skills`. The installer links both skills to this
+checkout: keep the checkout in place. It preserves existing installations and is
+safe to rerun. If links are unavailable, keep the complete kit checkout and ask
+the agent to read `skills/research-setup/SKILL.md` explicitly.
 
 ## Ask your agent to use it
 
@@ -60,17 +60,16 @@ agent to `.workflow/conventions.md`, which names the skill for each task.
 Create an empty project folder and run:
 
 ```sh
-python /path/to/research-workflow-kit/research_workflow.py init /path/to/project \
-  --title "Project title" --author "Author"
+python /path/to/research-workflow-kit/research_workflow.py init \
+  /path/to/project --title "Project title" --author "Author"
 ```
 
-This creates `project.md`, `AGENTS.md`, a private `workspace/`, a bibliography, a
-dated journal, and the hidden `.workflow/` snapshot. The private root Git
+This creates `project.md`, `AGENTS.md`, a private `workspace/`, a bibliography,
+a dated journal, and the hidden `.workflow/` snapshot. The private root Git
 repository gets a local initial commit; pass `--commit` to also commit new
-manuscript or artifact repositories.
-`--manuscript` and `--repository` create those components immediately;
-`--overleaf-url URL` clones an existing Overleaf manuscript instead, preserving
-its content and never committing into it.
+manuscript or artifact repositories. `--manuscript` and `--repository` create
+those components immediately; `--overleaf-url URL` clones an existing Overleaf
+manuscript instead, preserving its content and never committing into it.
 
 Nothing else is created in advance. When a task needs an optional component, run
 from the project root:
@@ -79,11 +78,12 @@ from the project root:
 python .workflow/workflow.py add manuscript   # independent Git repository
 python .workflow/workflow.py add repository   # independent Git repository
 python .workflow/workflow.py add response     # referee response template
-python .workflow/workflow.py add outreach     # outreach README and folders
+python .workflow/workflow.py add outreach     # project-root outreach/README.md
 ```
 
-Response and outreach need the manuscript repository first. They may be added to
-existing folders; existing files are never overwritten.
+Response requires a manuscript repository. Outreach can start at any time and
+belongs to the private root repository. If only `manuscript/outreach/` exists,
+the command uses that folder. Both commands preserve existing files.
 
 ## Adopt an existing project
 
@@ -94,10 +94,11 @@ python /path/to/research-workflow-kit/research_workflow.py adopt \
   --title "Project title" --author "Author"
 ```
 
-Adoption installs `.workflow/`, writes `workflow.json`, and appends a short block
-to `AGENTS.md` pointing the agent at `.workflow/conventions.md`. It creates no
-scaffold, moves no research files, and does not change existing repositories. The
-title and authors are optional; they fill in components added later.
+Adoption installs `.workflow/`, writes `workflow.json`, and appends a short
+block to `AGENTS.md` pointing the agent at `.workflow/conventions.md`. It
+creates no scaffold, moves no research files, and does not change existing
+repositories. The title and authors are optional; they fill in components added
+later.
 
 Instructions copied from an older version of the workflow remain local overrides
 in AGENTS.md: review outdated rules selectively rather than replacing the file.
@@ -109,7 +110,8 @@ skills/
   research-setup/       start or adopt a project (installed globally)
   research-work/        research, calculations, code, and figures
   research-repository/  promotion, shared code, collaboration, and codebase releases
-  research-manuscript/  manuscript, referee responses, and outreach
+  research-manuscript/  manuscript and referee responses
+  research-outreach/    press packages, personal social posts, and blog posts
   manuscript-preflight/ pre-submission audits (installed globally; works anywhere)
 conventions.md          shared rules and routing to the skills
 tools/                  the kit's Python commands
@@ -143,14 +145,15 @@ python .workflow/workflow.py update --unpin
 
 `workflow.json` records the installed `version`: a release tag such as `v3.0.0`,
 or the nearest tag plus commits for an unreleased revision. The project's
-AGENTS.md points there rather than copying a number that updates would make stale.
+AGENTS.md points there rather than copying a number that updates would make
+stale.
 
-Normal updates select the latest stable numeric release tag; `--to` pins a tag or
-commit until `--unpin`. `--dry-run` reports what an update with the same options
-would install and changes nothing; it warns when an unreleased revision is
-installed, since the selected release may be older. `status` works offline: it
-shows the installed version and pin, and whether `.workflow/` has local changes
-that would make an update refuse.
+Normal updates select the latest stable numeric release tag; `--to` pins a tag
+or commit until `--unpin`. `--dry-run` reports what an update with the same
+options would install and changes nothing; it warns when an unreleased revision
+is installed, since the selected release may be older. `status` works offline:
+it shows the installed version and pin, and whether `.workflow/` has local
+changes that would make an update refuse.
 
 Before an update, the installed manager compares the files in `.workflow/`
 with the hashes in `.workflow/installed.json`. If files were added, edited, or
@@ -161,7 +164,8 @@ template change into an existing manuscript or code repository, compare it with
 the project's copy and apply the changes you want.
 
 Keep `workflow.json` and `.workflow/` in project version control. Versions
-before 3.0 cannot be selected with `--to`; 2.x projects adopt the workflow instead.
+before 3.0 cannot be selected with `--to`; 2.x projects adopt the workflow
+instead.
 
 ## Develop improvements across projects
 
@@ -172,13 +176,13 @@ python /path/to/research-workflow-kit/research_workflow.py adopt \
   --editable /path/to/research-workflow-kit
 ```
 
-The pilot's `.workflow/` links to the checkout's kit files, so changes take effect
-immediately; it is never pulled or updated by the manager. Other projects should
-use release snapshots so experiments do not change their instructions.
+The pilot's `.workflow/` links to the checkout's kit files, so changes take
+effect immediately; it is never pulled or updated by the manager. Other projects
+should use release snapshots so experiments do not change their instructions.
 
-When project work reveals a reusable lesson, change the kit without project data,
-validate it, and record why in the project's journal. Release with explicit
-maintainer authorization; other projects then choose whether to update.
+When project work reveals a reusable lesson, change the kit without project
+data, validate it, and record why in the project's journal. Release with
+explicit maintainer authorization; other projects then choose whether to update.
 
 ## Validation
 

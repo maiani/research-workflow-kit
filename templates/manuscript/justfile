@@ -17,6 +17,7 @@ clean-all *files:
 # ── Optional formatting ──
 
 # Optionally format tracked LaTeX sources. Requires Badness; generated latexdiff sources are excluded.
+# BibTeX files are left to Pynakes, whose bibliography settings own their layout.
 format:
 	#!/usr/bin/env bash
 	set -euo pipefail
@@ -24,7 +25,7 @@ format:
 	files=()
 	while IFS= read -r -d '' file; do
 		[[ "$file" == *_diff.tex ]] || files+=("$file")
-	done < <(git ls-files -z -- '*.tex' '*.bib' '*.cls' '*.sty')
+	done < <(git ls-files -z -- '*.tex' '*.cls' '*.sty')
 	((${#files[@]} == 0)) || badness format --config badness.toml "${files[@]}"
 
 # Optionally check formatting without modifying files. Requires Badness.
@@ -35,7 +36,7 @@ format-check:
 	files=()
 	while IFS= read -r -d '' file; do
 		[[ "$file" == *_diff.tex ]] || files+=("$file")
-	done < <(git ls-files -z -- '*.tex' '*.bib' '*.cls' '*.sty')
+	done < <(git ls-files -z -- '*.tex' '*.cls' '*.sty')
 	((${#files[@]} == 0)) || badness format --config badness.toml --check "${files[@]}"
 
 # Opt in to formatting and bibliography checks. Requires pre-commit.

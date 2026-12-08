@@ -9,8 +9,8 @@ Define the target and checks before expanding a calculation.
 
 ## Develop and verify
 
-- Check prior work before making novelty claims. Record assumptions, units, bases,
-  observables, and competing explanations where they affect the result.
+- Check prior work before making novelty claims. Record assumptions, units,
+  bases, observables, and competing explanations where they affect the result.
 - Validate results against relevant limits, convergence checks, or independent
   calculations.
 - Keep analytic checks in self-contained scripts that end with `assert`-style
@@ -18,14 +18,14 @@ Define the target and checks before expanding a calculation.
 
 ## Code
 
-- Define each model and its observables once; figure scripts and notebooks import
-  them. Private experiments may reuse shared code, never the reverse.
-- When signs, bases, units, or normalizations become nontrivial, record them in one
-  conventions note linked from `project.md`. Check physical invariants when
+- Define each model and its observables once; figure scripts and notebooks
+  import them. Private experiments may reuse shared code, never the reverse.
+- When signs, bases, units, or normalizations become nontrivial, record them in
+  one conventions note linked from `project.md`. Check physical invariants when
   changing conventions across code, manuscript, and figures.
 - For exploratory plots in `workspace/`, use the existing plotting tools and
-  stop when the plot answers the research question. Saving it with the experiment
-  needs no figure guide, FigWorks skill, or presentation polish.
+  stop when the plot answers the research question. Saving it with the
+  experiment needs no figure guide, FigWorks skill, or presentation polish.
 - When a plot will appear in `repository/` (including notebook output), a paper,
   or a presentation, read the relevant part of [figures.md](figures.md). Use it
   also for a requested FigWorks composition.
@@ -48,8 +48,8 @@ Define the target and checks before expanding a calculation.
 ## Bibliography
 
 Manage the project bibliography with
-[pynakes](https://github.com/maiani/pynakes) when available; `pynakes capabilities`
-lists the installed commands:
+[pynakes](https://github.com/maiani/pynakes) when available;
+`pynakes capabilities` lists the installed commands:
 
 ```sh
 pynakes ref import bibliography/<slug>.bib DOI-arXiv-ID-or-URL

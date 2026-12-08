@@ -5,13 +5,15 @@
 Choose the skill for the work requested. Read another when the task reaches
 that step. Reuse guidance already in the session.
 
-- Research calculations, notebook edits, code, and plots, including in `repository/`:
-  `.workflow/skills/research-work/SKILL.md`
-- Promoting a result, organizing the shared repository, integrating collaborators'
-  changes, or preparing a code release:
+- Research calculations, notebook edits, code, and plots, including in
+  `repository/`: `.workflow/skills/research-work/SKILL.md`
+- Promoting a result, organizing the shared repository, integrating
+  collaborators' changes, or preparing a code release:
   `.workflow/skills/research-repository/SKILL.md`
-- Manuscript, referee responses, and outreach:
+- Manuscript and referee responses:
   `.workflow/skills/research-manuscript/SKILL.md`
+- Journal and press-office material, personal social posts, and research blog
+  posts: `.workflow/skills/research-outreach/SKILL.md`
 - Pre-submission editorial audit and follow-up checks:
   `.workflow/skills/manuscript-preflight/SKILL.md`
 
@@ -27,9 +29,10 @@ summary of at most about eight lines. Re-read before appending. Preserve all
 previous entries and the opening summary.
 
 Begin each entry with `Model: <ID> · Harness: <client version> · Session: <ID>`.
-Use `unknown` for missing values. Attribute the author's decisions and approvals.
-Record decisions, checks, blockers, and next action. Link to detailed evidence stored beside the work. Keep the objective, stage, next action, and evidence links
-current in `project.md`.
+Use `unknown` for missing values. Attribute the author's decisions and
+approvals. Record decisions, checks, blockers, and next action. Link to detailed
+evidence stored beside the work. Keep the objective, stage, next action, and
+evidence links current in `project.md`.
 
 ## Boundaries and evidence
 
@@ -39,9 +42,10 @@ current in `project.md`.
   including sources the manuscript does not yet cite.
 - Keep `repository/` and `manuscript/` as independent Git repositories,
   excluded from root Git. Never add them as submodules.
-- Shared code must run without private files. Polish changes in `repository/`
-  so collaborators can run the code, follow notebooks and docs, and interpret figures.
-  The author decides what moves from `workspace/` to `repository/` to `manuscript/`.
+- Shared code must run without private files. Polish changes in `repository/` so
+  collaborators can run the code, follow notebooks and docs, and interpret
+  figures. The author decides what moves from `workspace/` to `repository/` to
+  `manuscript/`.
 - Preserve the authoritative manuscript. For Overleaf, preserve its content and
   `overleaf` remote. Name an authorized GitHub mirror `github`.
 - After each journal entry, commit the private root locally and name the entry
@@ -57,9 +61,9 @@ current in `project.md`.
 
 ## Create structure when needed
 
-Use `python .workflow/workflow.py add manuscript`, `add repository`, `add response`,
-or `add outreach` when that work starts. Create slides only for a requested talk
-or slide deliverable.
+Use `python .workflow/workflow.py add manuscript`, `add repository`,
+`add response`, or `add outreach` when that work starts. Create slides only for
+a requested talk or slide deliverable.
 
 ## Workflow updates
 

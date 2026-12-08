@@ -10,6 +10,7 @@
 | `journal/` | One `YYYY-MM-DD.md` per day, opening with a Previous session summary | root | Private |
 | `workspace/` | Exploration: derivations, code, notes, scratch experiments | root | Private; never shared |
 | `bibliography/` | `{{ PROJECT_SLUG }}.bib`, a superset of the manuscript's references | root | Private |
+| `outreach/` | Optional press packages, personal posts, blog drafts, and shared visuals | root | Private |
 | `repository/` | Promoted, reproducible code and accompanying material | nested `{{ PROJECT_SLUG }}-repository` | Collaborators; public on release |
 | `manuscript/` | Authoritative manuscript source; an `overleaf` remote is authoritative | nested `{{ PROJECT_SLUG }}-manuscript` | Co-authors; public on submission |
 

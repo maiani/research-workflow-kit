@@ -62,12 +62,8 @@ REF_CMD = re.compile(
     r"\\(?:ref|eqref|pageref|autoref|vref|[cC]ref|[cC]pageref|labelcref)\*?\{([^}]*)\}"
 )
 LABEL_CMD = re.compile(r"\\label\{([^}]*)\}")
-CITE_CMD = re.compile(
-    r"\\[cC]ite[a-zA-Z]*\*?(?:\[[^\]]*\]){0,2}\{([^}]*)\}"
-)
-PACKAGE_CMD = re.compile(
-    r"\\(?:usepackage|RequirePackage)(?:\[[^\]]*\])?\{([^}]*)\}"
-)
+CITE_CMD = re.compile(r"\\[cC]ite[a-zA-Z]*\*?(?:\[[^\]]*\]){0,2}\{([^}]*)\}")
+PACKAGE_CMD = re.compile(r"\\(?:usepackage|RequirePackage)(?:\[[^\]]*\])?\{([^}]*)\}")
 INPUT_CMD = re.compile(r"\\(?:input|include|subfile)\{([^}]*)\}")
 GRAPHICS_CMD = re.compile(r"\\includegraphics\*?(?:\[[^\]]*\])?\{([^}]*)\}")
 GRAPHICSPATH_CMD = re.compile(r"\\graphicspath\{(.*)\}")
@@ -118,8 +114,11 @@ DEPRECATED_PACKAGES = {
 
 OLD_FONT_CMD = re.compile(r"\\(bf|it|rm|tt|sf|sc|em)\b")
 MATH_FONT_SUGGESTION = {
-    "rm": "\\mathrm", "bf": "\\mathbf", "it": "\\mathit",
-    "tt": "\\mathtt", "sf": "\\mathsf",
+    "rm": "\\mathrm",
+    "bf": "\\mathbf",
+    "it": "\\mathit",
+    "tt": "\\mathtt",
+    "sf": "\\mathsf",
 }
 DOUBLE_DOLLAR = re.compile(r"\$\$")
 # "Fig. 2", "Eq.~(3)", "Table 1", "Sec. 4" typed as literal text instead of \ref.
@@ -127,7 +126,8 @@ DOUBLE_DOLLAR = re.compile(r"\$\$")
 # names like fig2_final.pdf do not match.
 HARDCODED_REF = re.compile(
     r"\b(Fig|Figs|Eq|Eqs|Table|Tab|Sec|Section|Figure|Equation|Chapter|Appendix)"
-    r"(?:\.\s*|\.?~|\s+)\(?\d", re.IGNORECASE
+    r"(?:\.\s*|\.?~|\s+)\(?\d",
+    re.IGNORECASE,
 )
 # {\bf Theorem 1} / \textbf{Definition 2.} style pseudo-environments
 PSEUDO_THEOREM = re.compile(
@@ -143,7 +143,9 @@ ABSOLUTE_PATH = re.compile(
     r"\\(?:includegraphics|input|include|bibliography|lstinputlisting)"
     r"(?:\[[^\]]*\])?\{(/(?:home|Users|tmp|mnt|media)/[^}]*|[A-Za-z]:[\\/][^}]*)\}"
 )
-COMMENT_NOTE = re.compile(r"\b(TODO|FIXME|XXX|HACK|PRIVATE|CONFIDENTIAL)\b", re.IGNORECASE)
+COMMENT_NOTE = re.compile(
+    r"\b(TODO|FIXME|XXX|HACK|PRIVATE|CONFIDENTIAL)\b", re.IGNORECASE
+)
 
 # Draft-mode artifacts that must not survive into a submitted version.
 DRAFT_NOTE_PACKAGES = {
@@ -156,7 +158,9 @@ DRAFT_NOTE_CMD = re.compile(
     r"\\(todo|missingfigure|fxnote|fxwarning|fxerror|fxfatal|added|deleted|replaced)\b"
 )
 DRAFT_CLASS_OPTION = re.compile(r"\\documentclass\s*\[[^\]]*\bdraft\b[^\]]*\]")
-PLACEHOLDER_TEXT = re.compile(r"\\(?:lipsum|blindtext|Blindtext)\b|lorem ipsum", re.IGNORECASE)
+PLACEHOLDER_TEXT = re.compile(
+    r"\\(?:lipsum|blindtext|Blindtext)\b|lorem ipsum", re.IGNORECASE
+)
 
 # Invisible or lookalike Unicode characters that break compiles or typeset
 # wrongly; they usually arrive via copy-paste from word processors or PDFs.
@@ -180,16 +184,43 @@ STANDARD_LABEL_PREFIXES = "eq:, fig:, tab:, sec:, app:, thm:, alg:"
 
 BEGIN_ENV = re.compile(r"\\begin\{(\w+\*?)\}")
 END_ENV = re.compile(r"\\end\{(\w+\*?)\}")
-VERBATIM_ENVS = {"verbatim", "verbatim*", "lstlisting", "minted", "comment",
-                 "filecontents", "filecontents*"}
+VERBATIM_ENVS = {
+    "verbatim",
+    "verbatim*",
+    "lstlisting",
+    "minted",
+    "comment",
+    "filecontents",
+    "filecontents*",
+}
 TABLE_ENVS = {"table", "table*"}
-MATH_ENVS = {"equation", "equation*", "align", "align*", "gather", "gather*",
-             "multline", "multline*", "alignat", "alignat*", "flalign",
-             "flalign*", "eqnarray", "eqnarray*", "displaymath", "math",
-             "cases", "aligned", "gathered", "split"}
+MATH_ENVS = {
+    "equation",
+    "equation*",
+    "align",
+    "align*",
+    "gather",
+    "gather*",
+    "multline",
+    "multline*",
+    "alignat",
+    "alignat*",
+    "flalign",
+    "flalign*",
+    "eqnarray",
+    "eqnarray*",
+    "displaymath",
+    "math",
+    "cases",
+    "aligned",
+    "gathered",
+    "split",
+}
 IMG_EXTS = (".pdf", ".png", ".jpg", ".jpeg", ".eps", ".ps")
 
-LOG_PDF_VERSION = re.compile(r"found PDF version <([\d.]+)>, but at most version <([\d.]+)>")
+LOG_PDF_VERSION = re.compile(
+    r"found PDF version <([\d.]+)>, but at most version <([\d.]+)>"
+)
 LOG_PDF_FILE = re.compile(r"\(file ([^)]+)\)")
 LOG_MISSING_FILE = re.compile(r"LaTeX Error: File `([^']+)' not found")
 
@@ -276,9 +307,13 @@ class Findings:
             if not group:
                 continue
             lines.append(f"== {severity} ({len(group)}) ==")
-            for f in sorted(group, key=lambda x: (x["category"], x["file"] or "", x["line"] or 0)):
-                loc = f"{f['file']}:{f['line']}: " if f["file"] and f["line"] else (
-                    f"{f['file']}: " if f["file"] else ""
+            for f in sorted(
+                group, key=lambda x: (x["category"], x["file"] or "", x["line"] or 0)
+            ):
+                loc = (
+                    f"{f['file']}:{f['line']}: "
+                    if f["file"] and f["line"]
+                    else (f"{f['file']}: " if f["file"] else "")
                 )
                 lines.append(f"  [{f['category']}] {loc}{f['message']}")
             lines.append("")
@@ -296,10 +331,10 @@ class RootContext:
         self.refs = defaultdict(list)
         self.cites = defaultdict(list)
         self.packages = defaultdict(list)
-        self.graphics = []       # (target, path, lineno)
-        self.gpaths = []         # \graphicspath entries
-        self.bib_names = []      # \bibliography / \addbibresource arguments
-        self.meta = {}           # pdftitle / pdfauthor values
+        self.graphics = []  # (target, path, lineno)
+        self.gpaths = []  # \graphicspath entries
+        self.bib_names = []  # \bibliography / \addbibresource arguments
+        self.meta = {}  # pdftitle / pdfauthor values
         self.font_hits = defaultdict(list)  # (cmd, in_math) -> [(path, lineno)]
 
 
@@ -334,19 +369,21 @@ def scan_tex(path, findings, ctx):
         return
 
     env_stack = []
-    in_display_math = False   # $$-block state for the plain-TeX warning
-    math_carry = False        # $ / $$ / \[ state carried across lines
-    draft_cmds = defaultdict(list)   # \todo/\added/... -> [lineno]
-    char_hits = defaultdict(list)    # suspicious-char description -> [lineno]
+    in_display_math = False  # $$-block state for the plain-TeX warning
+    math_carry = False  # $ / $$ / \[ state carried across lines
+    draft_cmds = defaultdict(list)  # \todo/\added/... -> [lineno]
+    char_hits = defaultdict(list)  # suspicious-char description -> [lineno]
 
     for lineno, raw in enumerate(text.splitlines(), start=1):
         code, comment = strip_comment(raw)
 
         if comment and COMMENT_NOTE.search(comment):
             findings.add(
-                "WARN", "bundle",
+                "WARN",
+                "bundle",
                 f"comment contains a private-note marker: %{comment.strip()[:60]}",
-                path, lineno,
+                path,
+                lineno,
             )
 
         if in_environment(env_stack, VERBATIM_ENVS):
@@ -361,10 +398,12 @@ def scan_tex(path, findings, ctx):
                     ctx.labels[key].append((path, lineno))
                 if key and OPAQUE_LABEL.match(key):
                     findings.add(
-                        "INFO", "semantic",
+                        "INFO",
+                        "semantic",
                         f"opaque label '{key}'; prefer semantic names "
                         f"({STANDARD_LABEL_PREFIXES} + description, e.g. fig:phase-diagram)",
-                        path, lineno,
+                        path,
+                        lineno,
                     )
         for m in REF_CMD.finditer(code):
             for key in (k.strip() for k in m.group(1).split(",")):
@@ -395,40 +434,50 @@ def scan_tex(path, findings, ctx):
             env_stack.append(env)
             if env in ("eqnarray", "eqnarray*"):
                 findings.add(
-                    "WARN", "semantic",
+                    "WARN",
+                    "semantic",
                     "eqnarray is deprecated; use align/equation from amsmath",
-                    path, lineno,
+                    path,
+                    lineno,
                 )
 
         if GRAPHICS_CMD.search(code) and in_environment(env_stack, TABLE_ENVS):
             findings.add(
-                "WARN", "semantic",
+                "WARN",
+                "semantic",
                 "table content included as an image; encode tables as LaTeX source "
                 "so they can be parsed, searched, and read by assistive tools",
-                path, lineno,
+                path,
+                lineno,
             )
         for _ in DOUBLE_DOLLAR.finditer(code):
             in_display_math = not in_display_math
             if in_display_math:
                 findings.add(
-                    "WARN", "semantic",
+                    "WARN",
+                    "semantic",
                     "$$...$$ display math is plain-TeX syntax; use \\[...\\] or an "
                     "equation environment (referenceable and parser-friendly)",
-                    path, lineno,
+                    path,
+                    lineno,
                 )
         m = PSEUDO_THEOREM.search(code)
         if m:
             findings.add(
-                "WARN", "semantic",
+                "WARN",
+                "semantic",
                 f"'{m.group(1)}' formatted with bold text instead of a theorem-style "
                 "environment; use amsthm/journal environments so structure is machine-readable",
-                path, lineno,
+                path,
+                lineno,
             )
 
         flags, math_carry = math_map(code, math_carry)
         env_math = in_environment(env_stack, MATH_ENVS)
         for m in OLD_FONT_CMD.finditer(code):
-            in_math = env_math or (flags[m.start()] if m.start() < len(flags) else math_carry)
+            in_math = env_math or (
+                flags[m.start()] if m.start() < len(flags) else math_carry
+            )
             ctx.font_hits[(m.group(1), in_math)].append((path, lineno))
 
         for m in DRAFT_NOTE_CMD.finditer(code):
@@ -438,34 +487,42 @@ def scan_tex(path, findings, ctx):
                 char_hits[what].append(lineno)
         if DRAFT_CLASS_OPTION.search(code):
             findings.add(
-                "WARN", "draft",
+                "WARN",
+                "draft",
                 "\\documentclass loads the 'draft' option; figures render as "
                 "boxes and overfull lines are marked — remove before submission",
-                path, lineno,
+                path,
+                lineno,
             )
         m = PLACEHOLDER_TEXT.search(code)
         if m:
             findings.add(
-                "WARN", "draft",
-                f"placeholder text '{code[m.start():m.end()]}' left in the source",
-                path, lineno,
+                "WARN",
+                "draft",
+                f"placeholder text '{code[m.start() : m.end()]}' left in the source",
+                path,
+                lineno,
             )
 
         m = HARDCODED_REF.search(code)
         if m:
             findings.add(
-                "WARN", "semantic",
-                f"possible hardcoded cross-reference '{code[m.start():m.end()]}...'; "
+                "WARN",
+                "semantic",
+                f"possible hardcoded cross-reference '{code[m.start() : m.end()]}...'; "
                 "use \\ref/\\eqref/\\cref so numbering stays correct and linked",
-                path, lineno,
+                path,
+                lineno,
             )
         m = ABSOLUTE_PATH.search(code)
         if m:
             findings.add(
-                "ERROR", "bundle",
+                "ERROR",
+                "bundle",
                 f"absolute local path '{m.group(1)}' will break any other build "
                 "environment, including arXiv",
-                path, lineno,
+                path,
+                lineno,
             )
         for m in END_ENV.finditer(code):
             if m.group(1) in env_stack:
@@ -473,23 +530,31 @@ def scan_tex(path, findings, ctx):
 
     for cmd, lines in sorted(draft_cmds.items()):
         shown = ", ".join(str(l) for l in lines[:5])
-        extra = f" ({len(lines)} occurrences; lines {shown}, ...)" if len(lines) > 5 else ""
+        extra = (
+            f" ({len(lines)} occurrences; lines {shown}, ...)" if len(lines) > 5 else ""
+        )
         findings.add(
-            "WARN", "draft",
+            "WARN",
+            "draft",
             f"draft note command \\{cmd} in the source{extra}; resolve and "
             "remove before submission",
-            path, lines[0],
+            path,
+            lines[0],
         )
     for what, lines in sorted(char_hits.items()):
         shown = ", ".join(str(l) for l in lines[:5])
-        extra = f" ({len(lines)} lines; first at {shown}, ...)" if len(lines) > 5 else (
-            f" (lines {shown})" if len(lines) > 1 else ""
+        extra = (
+            f" ({len(lines)} lines; first at {shown}, ...)"
+            if len(lines) > 5
+            else (f" (lines {shown})" if len(lines) > 1 else "")
         )
         findings.add(
-            "WARN", "hygiene",
+            "WARN",
+            "hygiene",
             f"invisible/pasted Unicode character {what} in the source{extra}; "
             "usually copy-paste debris — replace with the intended LaTeX",
-            path, lines[0],
+            path,
+            lines[0],
         )
 
 
@@ -527,10 +592,12 @@ def resolve_closure(root, findings):
                     queue.append(target)
                 else:
                     findings.add(
-                        "ERROR", "bundle",
+                        "ERROR",
+                        "bundle",
                         f"\\input/\\include target '{name}' not found relative to "
                         f"{root.parent}",
-                        f, lineno,
+                        f,
+                        lineno,
                     )
     return closure
 
@@ -575,17 +642,21 @@ def check_graphics(ctx, findings):
                 break
         if ci_hit:
             findings.add(
-                "ERROR", "figure-file",
+                "ERROR",
+                "figure-file",
                 f"figure '{t}' does not exist with this exact case; on disk it is "
                 f"'{ci_hit.name}'. Case-sensitive builds (arXiv, Linux) will fail",
-                path, lineno,
+                path,
+                lineno,
             )
         else:
             searched = ", ".join(str(b) for b in bases)
             findings.add(
-                "ERROR", "figure-file",
+                "ERROR",
+                "figure-file",
                 f"figure file '{t}' not found (searched: {searched})",
-                path, lineno,
+                path,
+                lineno,
             )
 
 
@@ -599,7 +670,9 @@ def check_orphan_images(dirs, all_graphics, tex_files, findings):
     referenced = set()
     for target, _, _ in all_graphics:
         t = Path(target.strip())
-        referenced.add(t.stem.lower() if t.suffix.lower() in IMG_EXTS else t.name.lower())
+        referenced.add(
+            t.stem.lower() if t.suffix.lower() in IMG_EXTS else t.name.lower()
+        )
     tex_stems = {p.stem.lower() for p in tex_files}
     for d in dirs:
         for ext in IMG_EXTS:
@@ -607,7 +680,8 @@ def check_orphan_images(dirs, all_graphics, tex_files, findings):
                 if img.stem.lower() in referenced or img.stem.lower() in tex_stems:
                     continue
                 findings.add(
-                    "INFO", "bundle",
+                    "INFO",
+                    "bundle",
                     f"image file '{img.name}' is never included by any audited "
                     "root; remove it from the public bundle if it is unused",
                     img,
@@ -620,20 +694,25 @@ def check_metadata(ctx, findings):
         for key in ("title", "author"):
             if key not in ctx.meta:
                 findings.add(
-                    "WARN", "metadata",
+                    "WARN",
+                    "metadata",
                     f"hyperref is loaded but pdf{key} is never set; PDF metadata is "
                     "how indexers, readers, and search engines identify the paper",
-                    where, line,
+                    where,
+                    line,
                 )
             elif not ctx.meta[key]:
                 findings.add(
-                    "WARN", "metadata",
+                    "WARN",
+                    "metadata",
                     f"pdf{key} is set but empty; populate it or remove the empty assignment",
-                    where, line,
+                    where,
+                    line,
                 )
     else:
         findings.add(
-            "INFO", "metadata",
+            "INFO",
+            "metadata",
             "hyperref is not loaded; the compiled PDF will carry no "
             "pdftitle/pdfauthor metadata (fine only if the journal template manages it)",
             ctx.root,
@@ -646,7 +725,8 @@ def report_font_hits(ctx, findings):
             severity = "INFO"
             suggestion = MATH_FONT_SUGGESTION.get(cmd)
             base = (
-                f"\\{cmd} inside math; use {suggestion}{{...}}" if suggestion
+                f"\\{cmd} inside math; use {suggestion}{{...}}"
+                if suggestion
                 else f"\\{cmd} inside math; use the corresponding \\math* command"
             )
         else:
@@ -663,9 +743,11 @@ def report_font_hits(ctx, findings):
             uniq = list(dict.fromkeys(l for _, l in hits))
             shown = ", ".join(str(l) for l in uniq[:5])
             findings.add(
-                severity, "hygiene",
+                severity,
+                "hygiene",
                 f"{base} ({len(hits)} occurrences; first at lines {shown}, ...)",
-                path, lineno,
+                path,
+                lineno,
             )
 
 
@@ -695,7 +777,8 @@ def build_log(root, latexmkrc_files, log_dir=None):
 def scan_log(root, findings, log):
     if not log.is_file():
         findings.add(
-            "INFO", "log",
+            "INFO",
+            "log",
             f"no build log ({log}) found; log-based checks (embedded PDF "
             "versions, stuck floats, overfull boxes) were skipped — compile first "
             "for a full preflight",
@@ -713,30 +796,37 @@ def scan_log(root, findings, log):
             fm = LOG_PDF_FILE.search(line)
             which = f" '{fm.group(1)}'" if fm else ""
             findings.add(
-                "WARN", "log",
+                "WARN",
+                "log",
                 f"embedded figure{which} uses PDF version {m.group(1)} but the "
                 f"document allows at most {m.group(2)}; re-export the figure or "
                 "set \\pdfminorversion — some journals and validators reject this",
-                log, lineno,
+                log,
+                lineno,
             )
         if "Too many unprocessed floats" in line:
             findings.add(
-                "WARN", "log",
+                "WARN",
+                "log",
                 "'Too many unprocessed floats' — figures/tables are piling up "
                 "undelivered; check float placement before submission",
-                log, lineno,
+                log,
+                lineno,
             )
         m = LOG_MISSING_FILE.search(line)
         if m:
             findings.add(
-                "ERROR", "log",
+                "ERROR",
+                "log",
                 f"build log reports missing file '{m.group(1)}'",
-                log, lineno,
+                log,
+                lineno,
             )
     overfull = len(re.findall(r"Overfull \\[hv]box", text))
     if overfull:
         findings.add(
-            "INFO", "log",
+            "INFO",
+            "log",
             f"{overfull} overfull box(es) reported in the build log; check none "
             "affects the final layout",
             log,
@@ -749,8 +839,8 @@ def scan_bib(path, findings, bib_keys):
     except OSError as exc:
         findings.add("WARN", "io", f"could not read file: {exc}", path)
         return
-    current_key = None            # entry the scanner is inside, for DOI fields
-    dois = defaultdict(list)      # normalized DOI -> [(entry key, lineno)]
+    current_key = None  # entry the scanner is inside, for DOI fields
+    dois = defaultdict(list)  # normalized DOI -> [(entry key, lineno)]
     for lineno, raw in enumerate(text.splitlines(), start=1):
         m = BIB_ENTRY.match(raw)  # column-0 anchored: one entry per opening line
         if m:
@@ -770,10 +860,12 @@ def scan_bib(path, findings, bib_keys):
         keys = sorted({k for k, _ in uses})
         if len(keys) > 1:
             findings.add(
-                "WARN", "citation",
+                "WARN",
+                "citation",
                 f"entries {', '.join(keys)} share DOI '{doi}'; likely the same "
                 "reference under different keys — merge them",
-                path, uses[0][1],
+                path,
+                uses[0][1],
             )
 
 
@@ -792,7 +884,8 @@ def resolve_bibs(ctx, dir_bibs, findings):
             resolved.append(by_name[Path(fname).name])
         else:
             findings.add(
-                "ERROR", "citation",
+                "ERROR",
+                "citation",
                 f"bibliography file '{fname}' not found",
                 ctx.root,
             )
@@ -804,13 +897,31 @@ def cross_check_refs(ctx, findings):
         if key not in ctx.labels:
             path, lineno = uses[0]
             extra = f" ({len(uses)} uses)" if len(uses) > 1 else ""
-            findings.add("ERROR", "xref", f"reference to undefined label '{key}'{extra}", path, lineno)
+            findings.add(
+                "ERROR",
+                "xref",
+                f"reference to undefined label '{key}'{extra}",
+                path,
+                lineno,
+            )
     for key, defs in sorted(ctx.labels.items()):
         if len(defs) > 1:
             locs = ", ".join(f"{p.name}:{l}" for p, l in defs)
-            findings.add("ERROR", "xref", f"label '{key}' defined {len(defs)} times ({locs})", defs[0][0], defs[0][1])
+            findings.add(
+                "ERROR",
+                "xref",
+                f"label '{key}' defined {len(defs)} times ({locs})",
+                defs[0][0],
+                defs[0][1],
+            )
         if key not in ctx.refs:
-            findings.add("INFO", "xref", f"label '{key}' is never referenced", defs[0][0], defs[0][1])
+            findings.add(
+                "INFO",
+                "xref",
+                f"label '{key}' is never referenced",
+                defs[0][0],
+                defs[0][1],
+            )
 
 
 def cross_check_cites(ctx, bib_keys, have_bib, findings):
@@ -818,14 +929,27 @@ def cross_check_cites(ctx, bib_keys, have_bib, findings):
         for key, uses in sorted(ctx.cites.items()):
             if key not in bib_keys:
                 path, lineno = uses[0]
-                findings.add("ERROR", "citation", f"citation key '{key}' not found in any .bib file", path, lineno)
+                findings.add(
+                    "ERROR",
+                    "citation",
+                    f"citation key '{key}' not found in any .bib file",
+                    path,
+                    lineno,
+                )
         for key, defs in sorted(bib_keys.items()):
             if len(defs) > 1:
                 locs = ", ".join(f"{p.name}:{l}" for p, l in defs)
-                findings.add("ERROR", "citation", f"bib key '{key}' defined {len(defs)} times ({locs})", defs[0][0], defs[0][1])
+                findings.add(
+                    "ERROR",
+                    "citation",
+                    f"bib key '{key}' defined {len(defs)} times ({locs})",
+                    defs[0][0],
+                    defs[0][1],
+                )
     elif ctx.cites:
         findings.add(
-            "INFO", "citation",
+            "INFO",
+            "citation",
             f"{len(ctx.cites)} citation keys found but no .bib file; skipping citation "
             "checks (bibliography may be inline via thebibliography or a .bbl)",
         )
@@ -836,26 +960,32 @@ def check_packages(ctx, findings):
         if pkg in DEPRECATED_PACKAGES:
             path, lineno = uses[0]
             findings.add(
-                "WARN", "package",
+                "WARN",
+                "package",
                 f"deprecated/discouraged package '{pkg}'; {DEPRECATED_PACKAGES[pkg]}",
-                path, lineno,
+                path,
+                lineno,
             )
         if pkg in DRAFT_NOTE_PACKAGES:
             path, lineno = uses[0]
             findings.add(
-                "WARN", "draft",
+                "WARN",
+                "draft",
                 f"draft-stage package '{pkg}' {DRAFT_NOTE_PACKAGES[pkg]}; "
                 "remove it (and its commands) before submission",
-                path, lineno,
+                path,
+                lineno,
             )
         if pkg == "lineno":
             path, lineno = uses[0]
             findings.add(
-                "INFO", "draft",
+                "INFO",
+                "draft",
                 "'lineno' is loaded; line numbers are wanted for review copies "
                 "but must usually be dropped for the final version — confirm "
                 "which one this build is",
-                path, lineno,
+                path,
+                lineno,
             )
 
 
@@ -879,12 +1009,16 @@ def choose_roots(candidates, latexmk_names, findings):
             active.append(p)
         elif any(SIBLING_NAME.search(part) for part in p.parts):
             skipped.append(p)
-            reasons[p] = ("a version sibling (old/backup/staging/arxiv/vN or "
-                          "latexdiff *_diff naming)")
+            reasons[p] = (
+                "a version sibling (old/backup/staging/arxiv/vN or "
+                "latexdiff *_diff naming)"
+            )
         elif any(AUX_ROOT_NAME.search(part) for part in p.parts):
             skipped.append(p)
-            reasons[p] = ("an auxiliary document (response letter, reviewer "
-                          "material, or scratch draft), not the submission")
+            reasons[p] = (
+                "an auxiliary document (response letter, reviewer "
+                "material, or scratch draft), not the submission"
+            )
         else:
             active.append(p)
     if not active and skipped:
@@ -893,7 +1027,8 @@ def choose_roots(candidates, latexmk_names, findings):
         active, skipped = skipped, []
     for p in skipped:
         findings.add(
-            "INFO", "corpus",
+            "INFO",
+            "corpus",
             f"root candidate '{p}' looks like {reasons[p]} and was skipped; "
             "remove stale/auxiliary copies from the public bundle, or pass "
             "--main to audit this file instead",
@@ -936,13 +1071,22 @@ def audit_root(root, dir_bibs, findings, parsed_bibs, log):
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("targets", nargs="*", default=["."],
-                        help="directories or .tex/.bib files (default: .)")
-    parser.add_argument("--main", dest="main_file",
-                        help="treat FILE as the manuscript root; skips root auto-detection")
-    parser.add_argument("--log-dir",
-                        help="build-log directory relative to the working directory "
-                             "(default: latexmkrc $aux_dir or $out_dir, else beside each root)")
+    parser.add_argument(
+        "targets",
+        nargs="*",
+        default=["."],
+        help="directories or .tex/.bib files (default: .)",
+    )
+    parser.add_argument(
+        "--main",
+        dest="main_file",
+        help="treat FILE as the manuscript root; skips root auto-detection",
+    )
+    parser.add_argument(
+        "--log-dir",
+        help="build-log directory relative to the working directory "
+        "(default: latexmkrc $aux_dir or $out_dir, else beside each root)",
+    )
     parser.add_argument("--json", action="store_true", help="emit findings as JSON")
     args = parser.parse_args(argv)
 
@@ -980,7 +1124,9 @@ def main(argv=None):
             except OSError:
                 continue
         if candidates:
-            roots, skipped = choose_roots(candidates, latexmk_roots(latexmkrc_files), findings)
+            roots, skipped = choose_roots(
+                candidates, latexmk_roots(latexmkrc_files), findings
+            )
         else:
             roots, skipped = [], []
 
@@ -992,7 +1138,9 @@ def main(argv=None):
     if roots:
         for root in roots:
             log = build_log(root, latexmkrc_files, args.log_dir)
-            ctx, closure, bib_files = audit_root(root, dir_bibs, findings, parsed_bibs, log)
+            ctx, closure, bib_files = audit_root(
+                root, dir_bibs, findings, parsed_bibs, log
+            )
             scanned.update(p.resolve() for p in closure)
             all_cites.update(ctx.cites)
             all_graphics.extend(ctx.graphics)
@@ -1004,12 +1152,18 @@ def main(argv=None):
         for rp, p in sorted(used_bibs.items()):
             for key, defs in sorted(parsed_bibs.get(rp, {}).items()):
                 if key not in all_cites:
-                    findings.add("INFO", "citation", f"bib entry '{key}' is never cited",
-                                 defs[0][0], defs[0][1])
+                    findings.add(
+                        "INFO",
+                        "citation",
+                        f"bib entry '{key}' is never cited",
+                        defs[0][0],
+                        defs[0][1],
+                    )
         for p in dir_tex:
             if p.resolve() not in scanned and p not in skipped:
                 findings.add(
-                    "INFO", "corpus",
+                    "INFO",
+                    "corpus",
                     "not reachable from any manuscript root; not audited "
                     "(stale file, or a root the auto-detection missed — see --main)",
                     p,
@@ -1021,7 +1175,8 @@ def main(argv=None):
             print("No .tex files found.", file=sys.stderr)
             return 2
         findings.add(
-            "INFO", "corpus",
+            "INFO",
+            "corpus",
             "no \\documentclass found in any .tex file; scanning all files as one corpus",
         )
         ctx = RootContext(dir_tex[0])
@@ -1035,8 +1190,13 @@ def main(argv=None):
         cross_check_cites(ctx, bib_keys, bool(dir_bibs), findings)
         for key, defs in sorted(bib_keys.items()):
             if key not in ctx.cites:
-                findings.add("INFO", "citation", f"bib entry '{key}' is never cited",
-                             defs[0][0], defs[0][1])
+                findings.add(
+                    "INFO",
+                    "citation",
+                    f"bib entry '{key}' is never cited",
+                    defs[0][0],
+                    defs[0][1],
+                )
         check_packages(ctx, findings)
         check_graphics(ctx, findings)
         if dirs:

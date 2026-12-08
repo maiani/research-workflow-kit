@@ -12,8 +12,8 @@ Keep the complete kit together for setup.
 
 ## Existing projects
 
-When asked to adopt the workflow, inspect the project's instructions and repository
-boundaries first. Run from its root:
+When asked to adopt the workflow, inspect the project's instructions and
+repository boundaries first. Run from its root:
 
 ```sh
 python <kit-root>/research_workflow.py adopt [--title "<title>"] [--author "<authors>"]
@@ -27,15 +27,16 @@ Use `--editable /path/to/checkout` only for an explicitly designated pilot.
 
 ## New projects
 
-Confirm the intended directory. Require it to be empty, except for empty reserved
-`.git`, `.agents`, `.codex`, `.claude`, and `.aws` directories. For a populated
-project, use adoption instead of copying a scaffold over it.
+Confirm the intended directory. Require it to be empty, except for empty
+reserved `.git`, `.agents`, `.codex`, `.claude`, and `.aws` directories. For a
+populated project, use adoption instead of copying a scaffold over it.
 
 Derive a lowercase kebab-case slug from the directory name. Collect the missing
-title, authors, and short objective, reusing information already supplied. Ask one
-question at a time when needed. The title can serve as the description. Confirm
-any directory rename. Ask about an existing Overleaf project when manuscript work
-is part of the current task; do not require future publication choices to begin.
+title, authors, and short objective, reusing information already supplied. Ask
+one question at a time when needed. The title can serve as the description.
+Confirm any directory rename. Ask about an existing Overleaf project when
+manuscript work is part of the current task; do not require future publication
+choices to begin.
 
 ```sh
 python <kit-root>/research_workflow.py init "$PWD" \
@@ -53,8 +54,8 @@ Remote creation and publication require explicit authorization.
 
 ## Verify and continue
 
-Read the project's `AGENTS.md`. Check the installed snapshot and metadata.
-After initialization, also verify the dated journal, bibliography, and independent
-Git roots for any requested components. Confirm root Git excludes them.
-Continue the research task using `.workflow/conventions.md` and record the
-objective, evidence, and next action in the project context and journal.
+Read the project's `AGENTS.md`. Check the installed snapshot and metadata. After
+initialization, also verify the dated journal, bibliography, and independent Git
+roots for any requested components. Confirm root Git excludes them. Continue the
+research task using `.workflow/conventions.md` and record the objective,
+evidence, and next action in the project context and journal.

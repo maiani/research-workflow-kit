@@ -1,12 +1,12 @@
 repos:
   - repo: https://github.com/jolars/badness-pre-commit
-    rev: v0.29.1
+    rev: v0.31.0
     hooks:
       - id: badness-format
         args: [--config, badness.toml]
-        exclude: '(^|/).*_diff\.tex$'
+        # Pynakes owns the BibTeX layout; Badness formats only the LaTeX sources.
+        exclude: '(^|/).*_diff\.tex$|\.bib$'
   - repo: https://github.com/maiani/pynakes
-    rev: v0.9.0
+    rev: v0.10.0
     hooks:
       - id: pynakes-lint
-      - id: pynakes-keys-check

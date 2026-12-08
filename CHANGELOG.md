@@ -5,6 +5,19 @@ paper, dataset, or public-code release created from the template.
 
 ## Unreleased
 
+- Badness no longer formats BibTeX files, in the manuscript pre-commit hook
+  or in `just format`. Its BibTeX style re-sorted and realigned bibliographies
+  that Pynakes formats, so the two tools rewrote each other's output. The
+  manuscript hooks now pin Badness v0.31.0 and Pynakes v0.10.0, and drop the
+  deprecated `pynakes-keys-check` hook, whose duplicate-key check
+  `pynakes-lint` already runs. Existing manuscripts keep their own
+  `.pre-commit-config.yaml`: apply the same `exclude` and versions there, then
+  run `pre-commit install-hooks`.
+- Added a project skill for journal and institutional PR packages, personal
+  social posts, and blog posts that can share figures and animations.
+  `add outreach` now creates `outreach/README.md` in the project root without
+  requiring a manuscript. Projects with only `manuscript/outreach/` keep using
+  it.
 - Renamed the GitHub repository to
   [maiani/research-workflow-kit](https://github.com/maiani/research-workflow-kit).
   Installation examples and the default update source use the new URL.
@@ -26,8 +39,8 @@ paper, dataset, or public-code release created from the template.
 
 Run `python .workflow/workflow.py update` in each project. Agents then start
 journal entries with a provenance line and commit the root repository locally
-after each entry; existing journal entries and AGENTS.md files are unchanged. The
-commit rule also applies to adopted projects: if an adopted project's root
+after each entry; existing journal entries and AGENTS.md files are unchanged.
+The commit rule also applies to adopted projects: if an adopted project's root
 repository is shared and should stay manual, say so in its AGENTS.md.
 
 Agents no longer check for updates. `check` is replaced by `update --dry-run`,
@@ -44,9 +57,9 @@ workflow.json.
 - The private root repository is committed locally after each journal entry,
   naming the entry, with large generated data left untracked. Commits in
   `repository/` and `manuscript/` still require authorization. `init` now makes
-  the initial root commit by default, and `--commit` only adds initial commits in
-  new nested repositories. Without a Git identity, `init` warns and leaves the
-  root staged instead of failing.
+  the initial root commit by default, and `--commit` only adds initial commits
+  in new nested repositories. Without a Git identity, `init` warns and leaves
+  the root staged instead of failing.
 - Simplified the project commands to `adopt`, `add`, `status`, and `update`.
   Agents no longer check for updates at session start. `update --dry-run`
   replaces `check`: it reports what an update with the same `--to`, `--unpin`,
@@ -71,9 +84,10 @@ Run `python .workflow/workflow.py update` in each project. The new-project files
 moved from `.workflow/scaffold/` to `.workflow/templates/project/`; compare
 against that path when adapting an existing AGENTS.md by hand.
 
-Rerun `python workflow.py install` (with the same `--skills-dir`) from the central
-checkout to register `manuscript-preflight`. If you installed the standalone
-`editorial-presubmission-check` skill, remove it so only one audit skill remains.
+Rerun `python workflow.py install` (with the same `--skills-dir`) from the
+central checkout to register `manuscript-preflight`. If you installed the
+standalone `editorial-presubmission-check` skill, remove it so only one audit
+skill remains.
 
 ### Changes
 
@@ -104,7 +118,8 @@ checkout to register `manuscript-preflight`. If you installed the standalone
 Run `python .workflow/workflow.py update` in each project; `workflow.json` then
 records the readable version. Existing AGENTS.md files are not rewritten: their
 block still routes to conventions.md, which now names the repository skill. To
-add the new project layout, adapt it from `.workflow/scaffold/AGENTS.md` by hand.
+add the new project layout, adapt it from `.workflow/scaffold/AGENTS.md` by
+hand.
 
 ### Changes
 
@@ -118,9 +133,9 @@ add the new project layout, adapt it from `.workflow/scaffold/AGENTS.md` by hand
 - New projects' AGENTS.md again opens like 2.x: the shared-workflow block sits
   under the title, followed by a project layout giving each folder's contents,
   Git repository with the project's own remote names, and visibility, which
-  folders are created on demand, and the workspace → repository → manuscript flow.
-  Adopted projects still receive only the appended block; the rules stay in
-  conventions.md for both.
+  folders are created on demand, and the workspace → repository → manuscript
+  flow. Adopted projects still receive only the appended block; the rules stay
+  in conventions.md for both.
 - `workflow.json` records a readable `version` (release tag, or nearest tag plus
   commits), kept correct after updates, including rollbacks to 3.0.0. AGENTS.md
   points to it instead of copying a number, so updates still never edit it.
@@ -135,36 +150,37 @@ add the new project layout, adapt it from `.workflow/scaffold/AGENTS.md` by hand
 ### Migration from 2.x
 
 The setup skill is now `research-setup` (was `init-research-workflow`). Pull the
-kit checkout, remove the old skill link or copy from your agent's skill directory,
-and run `python workflow.py install` again. Existing 2.x projects adopt the
-workflow without moving files (`workflow.py adopt`); their copied instructions
-remain local overrides and need selective review, not automatic replacement.
+kit checkout, remove the old skill link or copy from your agent's skill
+directory, and run `python workflow.py install` again. Existing 2.x projects
+adopt the workflow without moving files (`workflow.py adopt`); their copied
+instructions remain local overrides and need selective review, not automatic
+replacement.
 
 ### Changes
 
 - Added a top-level `workflow.py` for one-time skill installation,
   initialization, and adoption, with agent-led installation first in the README.
 - The kit lives at the repository root: `skills/`, `tools/`, `scaffold/`,
-  `templates/`, `conventions.md`, and `tests/`. Only `research-setup` is installed
-  globally.
+  `templates/`, `conventions.md`, and `tests/`. Only `research-setup` is
+  installed globally.
 - Each project receives a versioned `.workflow/` snapshot of the kit, with two
   ongoing skills: `research-work` (research, code, figures, codebase releases)
   and `research-manuscript` (manuscript, referee responses, outreach). The
   project's AGENTS.md gets a short block routing to `.workflow/conventions.md`,
   which names the skills. Local AGENTS.md rules override the shared defaults.
 - Added release selection, persistent version pins, local-change protection,
-  cached update checks, and editable pilot installs that link only the kit files.
-  Updates run the selected version's installer and change only `.workflow/`,
-  never local instructions, scientific content, environments, locks, or
-  manuscript configuration. Checks report updates only for older releases,
-  never suggest a downgrade, and never update automatically.
+  cached update checks, and editable pilot installs that link only the kit
+  files. Updates run the selected version's installer and change only
+  `.workflow/`, never local instructions, scientific content, environments,
+  locks, or manuscript configuration. Checks report updates only for older
+  releases, never suggest a downgrade, and never update automatically.
 - New projects start with private work, context, bibliography, and journal only.
   Manuscript and shared repositories, outreach, and referee-response templates
   are added on demand with `add`; slides have no scaffold. Response and outreach
   templates can join existing folders without overwriting files.
 - Initialization no longer stages or commits by default; `--commit` is explicit.
-  Removed the `--no-commit` and `--slug` flags and the `init_project.sh` wrapper.
-  `adopt` accepts `--title` and `--author` for components added later.
+  Removed the `--no-commit` and `--slug` flags and the `init_project.sh`
+  wrapper. `adopt` accepts `--title` and `--author` for components added later.
 - Replaced the Pixi scaffold with a minimal uv-compatible `pyproject.toml`.
   Use existing Python environments for development; add dependencies as needed
   and lock and verify them when preparing a codebase release.
@@ -192,19 +208,19 @@ clients that do not load it automatically should be told to read it explicitly.
   instructions, with optional client metadata separated from the workflow.
 - Documented explicit instruction loading and evidence-based cross-checks when
   switching agents; allow empty Claude metadata directories during setup.
-- Incorporated mature-project practices: convention notes when needed, model reuse,
-  script/result mappings, cache provenance, and current project-stage summaries.
+- Incorporated mature-project practices: convention notes when needed, model
+  reuse, script/result mappings, cache provenance, and current project-stage
+  summaries.
 - Added a minimal outreach README and visuals folder for authoritative sources,
   reproducible assets, schematic/data distinctions, and delivery provenance.
-
 - Consolidated setup into one Python initializer outside the template, with a
   compatibility shell wrapper. Tests are no longer copied into new projects.
-- Moved figure examples into an on-demand guide and trimmed unrelated ignore rules.
+- Moved figure examples into an on-demand guide and trimmed unrelated ignore
+  rules.
 - Made notebook dependencies optional and documented system TeX; setup itself
   requires only Python and Git.
 - Preserved empty-directory checks, directory renaming, independent Git roots,
   initial-commit options, and authoritative Overleaf configuration/content.
-
 - Documented optional VecView integration: direct scene panels, embedded plots,
   fixed-size labels anchored in 3D, and reusable camera projections.
 - Replaced the manuscript Just build/cleanup/diff machinery with `.latexmkrc`
@@ -213,7 +229,8 @@ clients that do not load it automatically should be told to read it explicitly.
 - Updated the plotting workflow to FigWorks 0.8 / VecTeX 0.4 and Python 3.12+,
   including named panels, SVG/PDF/PNG export, fonts, and system dependencies.
 - Corrected stale skill verification instructions and bootstrap behavior for
-  fresh checkouts and no-commit initialization; protect ancestor Git repositories.
+  fresh checkouts and no-commit initialization; protect ancestor Git
+  repositories.
 - Added the development-only `init-research-workflow` skill under `skills/`.
 - Replaced `tex-fmt` with `badness`.
 - Moved the GitHub repository plan out of `project.md` into the condensed

@@ -24,10 +24,11 @@ environment and version when working on published figures.
 
 - Import model parameters from their source. Distinguish computed results,
   measured data, and illustrative schematics.
-- Once numbering is established, name generators and outputs by manuscript figure
-  (`Fig4-description.py` → `Fig4-description.pdf`; `FigS2-…` for supplementary
-  figures), and keep element IDs stable across revisions. Omit in-figure titles;
-  the caption carries them. Keep theme choices in the project's style.md.
+- Once numbering is established, name generators and outputs by manuscript
+  figure (`Fig4-description.py` → `Fig4-description.pdf`; `FigS2-…` for
+  supplementary figures), and keep element IDs stable across revisions. Omit
+  in-figure titles; the caption carries them. Keep theme choices in the
+  project's style.md.
 - Retain editable SVG and the generator. Export requested delivery formats and a
   PNG preview; inspect the rendering and report any outstanding visual review.
 - For FigWorks outputs, run preflight for the intended export. Review warnings
