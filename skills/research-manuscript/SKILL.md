@@ -5,6 +5,9 @@ description: Draft or revise a research manuscript or referee response using the
 
 # Research Manuscript
 
+Rules here are defaults; the project's AGENTS.md and the author's
+instructions override them.
+
 Preserve collaborator edits. Trace substantive claims to evidence and flag
 unverified interpretations and unresolved author decisions.
 

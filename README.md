@@ -103,6 +103,17 @@ later.
 Instructions copied from an older version of the workflow remain local overrides
 in AGENTS.md: review outdated rules selectively rather than replacing the file.
 
+## Defaults and overrides
+
+Every rule the kit gives agents is a default, including the commit and approval
+rules. Change one for a project in its AGENTS.md under `## Workflow overrides`:
+name the default, the local rule, and the reason. Agents follow these
+overrides, ask when a local rule conflicts with a default without saying which
+wins, and record lasting changes you make in conversation there rather than
+only in agent-specific memory. Do not edit `.workflow/`: updates replace it and
+refuse while it has local changes. After an update, agents check
+`.workflow/CHANGELOG.md` for changed defaults that an override replaces.
+
 ## Layout
 
 ```text

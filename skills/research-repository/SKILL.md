@@ -5,6 +5,9 @@ description: Promote approved research code to the project's shared repository, 
 
 # Research Repository
 
+Rules here are defaults; the project's AGENTS.md and the author's
+instructions override them.
+
 ## Promote
 
 - Promote only the results the author approves. Create `repository/` with

@@ -5,6 +5,9 @@ description: Prepare journal publicity or institutional press packages, personal
 
 # Research outreach
 
+Rules here are defaults; the project's AGENTS.md and the author's
+instructions override them.
+
 Start with the requested audience, the paper or project result, and its status.
 Check the central claim against its source. Say what was measured, calculated,
 or predicted, and keep the qualification that matters to the reader.

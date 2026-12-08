@@ -20,9 +20,12 @@ python <kit-root>/research_workflow.py adopt [--title "<title>"] [--author "<aut
 ```
 
 Pass known titles and authors for future components. Adoption adds a pinned
-snapshot and an `AGENTS.md` pointer. Preserve local rules and review conflicting
-old defaults individually. Adoption alone grants no permission to change
-science, environments, manuscript settings, remotes, or publication status.
+snapshot and an `AGENTS.md` pointer. Preserve local rules. Compare them, and
+any conventions the author has given agents elsewhere, with
+`.workflow/conventions.md`; list each conflict for the author and record the
+ones kept under `## Workflow overrides` in AGENTS.md. Adoption alone grants no
+permission to change science, environments, manuscript settings, remotes, or
+publication status.
 Use `--editable /path/to/checkout` only for an explicitly designated pilot.
 
 ## New projects

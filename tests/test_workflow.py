@@ -3,6 +3,7 @@
 import importlib.util
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -159,6 +160,15 @@ class WorkflowTests(unittest.TestCase):
         )
         self.assertIn("`paper-manuscript`", agents)
         self.assertNotIn("{{", agents)
+        # Overrides have one recorded home, which the block names.
+        end = agents.index("<!-- END research-workflow -->")
+        self.assertIn("`## Workflow overrides`", agents[:end])
+        self.assertLess(end, agents.index("\n## Workflow overrides\n"))
+        # The snapshot carries the changelog, to check overrides after an update.
+        self.assertEqual(
+            (self.project / ".workflow/CHANGELOG.md").read_text(),
+            (SKILL / "CHANGELOG.md").read_text(),
+        )
         self.assertTrue(
             json.loads((self.project / "workflow.json").read_text())["version"]
         )
@@ -210,6 +220,7 @@ class WorkflowTests(unittest.TestCase):
         # The block routes only to the owned conventions file, so skills can be renamed.
         self.assertIn(".workflow/conventions.md", agents)
         self.assertNotIn(".workflow/skills/", agents)
+        self.assertIn("`## Workflow overrides`", agents)
         self.assertEqual(
             (self.project / "project.md").read_text(), "Scientific evidence"
         )
@@ -217,6 +228,22 @@ class WorkflowTests(unittest.TestCase):
         self.assertFalse((self.project / "manuscript").exists())
         self.assertFalse((self.project / ".git").exists())
         self.run_cli("adopt", ok=False)
+
+    def test_every_rule_is_a_default(self):
+        conventions = (SKILL / "conventions.md").read_text()
+        self.assertIn("## Defaults and overrides", conventions)
+        self.assertIn("`## Workflow overrides`", conventions)
+        routed = re.findall(r"\.workflow/(skills/[\w-]+/SKILL\.md)", conventions)
+        self.assertTrue(routed)
+        # A skill read mid-session repeats the precedence; preflight, which also
+        # runs outside projects, opens by deferring to the project's instructions.
+        for path in routed:
+            text = " ".join((SKILL / path).read_text().split())
+            self.assertTrue(
+                "the project's AGENTS.md and the author's instructions override" in text
+                or "Follow the project's instructions" in text,
+                path,
+            )
 
     def test_release_pin_rollback_and_dirty_protection(self):
         repo, revisions = self.releases()

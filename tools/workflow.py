@@ -24,6 +24,7 @@ CONTENTS = (
     "templates",
     ".gitignore",
     "LICENSE",
+    "CHANGELOG.md",
 )
 # Placeholders that templates may use; `init` fills all of them, `add` all but WORKFLOW_BLOCK.
 PLACEHOLDERS = (
@@ -52,8 +53,9 @@ This project uses the shared research workflow pinned in `.workflow/`;
 `workflow.json` records its version and update settings. Change either only with
 `python .workflow/workflow.py`. At the start of each session, read
 `.workflow/conventions.md`: it sets the session routine and repository rules and
-names the skill for the current task. Local instructions and scientific choices
-override it.
+names the skill for the current task. Every rule there is a default: this file
+and the author's instructions override any of them. Record lasting overrides
+under `## Workflow overrides` in this file.
 """
     + END
 )

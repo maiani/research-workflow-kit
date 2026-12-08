@@ -3,8 +3,42 @@
 This file records changes to the research workflow itself, independently of any
 paper, dataset, or public-code release created from the template.
 
-## Unreleased
+## 3.4.0 — 2026-12-08
 
+### Migration from 3.3
+
+Run `python .workflow/workflow.py update` in each project. The snapshot gains
+the outreach skill, the repository layout guidance, and its own
+`CHANGELOG.md`; existing AGENTS.md files, repositories, and manuscripts are
+unchanged.
+
+The updated conventions state that every rule is a default and where
+overrides are recorded; existing AGENTS.md blocks are not rewritten. Add a
+`## Workflow overrides` section to each project's AGENTS.md and move into it
+any overrides kept elsewhere, such as in agent-specific memory.
+
+Scripts that call the central checkout use `research_workflow.py`. Installed
+snapshots keep their `.workflow/workflow.py` command. For an editable pilot
+whose launcher link points to the old checkout filename, retarget that link to
+`research_workflow.py` in the same checkout.
+
+Existing manuscripts keep their own `.pre-commit-config.yaml` and `justfile`.
+To stop Badness formatting BibTeX, apply the new `exclude` and versions there,
+drop `'*.bib'` from the `justfile` format targets, and run
+`pre-commit install-hooks`.
+
+### Changes
+
+- Every rule the kit gives agents is a default. `conventions.md` opens with
+  the precedence: the project's AGENTS.md and the author's instructions
+  override any rule, including boundary, commit, and approval rules, and
+  agents ask only when a conflict says nothing about which wins. Lasting
+  overrides go under `## Workflow overrides` in AGENTS.md, naming the default,
+  the local rule, and the reason, rather than only in agent-specific memory.
+  New projects' AGENTS.md has the section, the pointer block names it, each
+  project skill repeats the precedence, and adoption lists conflicts for the
+  author. After an update, agents report changed defaults that an override
+  replaces, using the changelog now shipped in `.workflow/`.
 - The repository skill suggests a layout to grow into: a model package,
   per-figure `compute/` and `plots/` scripts sharing one stem, `analytics/`,
   `notebooks/` for exploration, `tests/`, and a `figures.json` manifest as the
@@ -12,16 +46,13 @@ paper, dataset, or public-code release created from the template.
   tasks, a short README with details in `REPRODUCING.md` and a figure guide,
   and a credentials-free install before a public release. A new repository's
   README shows this layout, and its `.gitignore` ignores `data/`, `figures/`,
-  and `validation/` instead of `plots/figures/`. Existing repositories are
-  unchanged.
+  and `validation/` instead of `plots/figures/`.
 - Badness no longer formats BibTeX files, in the manuscript pre-commit hook
   or in `just format`. Its BibTeX style re-sorted and realigned bibliographies
   that Pynakes formats, so the two tools rewrote each other's output. The
   manuscript hooks now pin Badness v0.31.0 and Pynakes v0.10.0, and drop the
   deprecated `pynakes-keys-check` hook, whose duplicate-key check
-  `pynakes-lint` already runs. Existing manuscripts keep their own
-  `.pre-commit-config.yaml`: apply the same `exclude` and versions there, then
-  run `pre-commit install-hooks`.
+  `pynakes-lint` already runs.
 - Added a project skill for journal and institutional PR packages, personal
   social posts, and blog posts that can share figures and animations.
   `add outreach` now creates `outreach/README.md` in the project root without
@@ -30,11 +61,7 @@ paper, dataset, or public-code release created from the template.
 - Renamed the GitHub repository to
   [maiani/research-workflow-kit](https://github.com/maiani/research-workflow-kit).
   Installation examples and the default update source use the new URL.
-- The checkout launcher is now `research_workflow.py`. Use that name in scripts
-  that call the central checkout. Installed snapshots keep their
-  `.workflow/workflow.py` command. For an existing editable pilot whose launcher
-  link points to the old checkout filename, retarget that link to
-  `research_workflow.py` in the same checkout.
+- The checkout launcher is now `research_workflow.py`.
 - Routine notebook edits use the research skill even in `repository/`.
   Exploratory plots in `workspace/` use the existing plotting tools. Figures
   shared with collaborators get a readability and reproduction check.

@@ -1,5 +1,20 @@
 # Shared Research Conventions
 
+## Defaults and overrides
+
+Every rule in `.workflow/`, here and in the skills, is a default, including the
+boundary, commit, and approval rules. The project's AGENTS.md and the author's
+instructions override any of them. Follow a recorded override without asking
+again. When a local rule and a default conflict and neither says which wins,
+ask the author.
+
+Record each lasting override under `## Workflow overrides` in the project's
+AGENTS.md, adding the section if it is missing. Name the default it replaces,
+the local rule, and the reason. When the author changes a convention for good,
+record it there, not only in agent-specific memory, so every agent and
+collaborator sees it. Never edit `.workflow/` to change a rule; updates replace
+it.
+
 ## Task skills
 
 Choose the skill for the work requested. Read another when the task reaches
@@ -69,7 +84,8 @@ a requested talk or slide deliverable.
 
 Update the kit only on request. Preserve project files, scientific environments,
 and build settings. Record `version` from `workflow.json` when it matters for
-reproducibility.
+reproducibility. After an update, read `.workflow/CHANGELOG.md` from the previous
+version on and report any changed default that a recorded override replaces.
 
 When work reveals a reusable lesson, improve the kit's development checkout
 without project data, validate it, and record the lesson in the journal. Release

@@ -5,6 +5,9 @@ description: Develop and verify calculations, numerical experiments, research co
 
 # Research Work
 
+Rules here are defaults; the project's AGENTS.md and the author's
+instructions override them.
+
 Define the target and checks before expanding a calculation.
 
 ## Develop and verify
