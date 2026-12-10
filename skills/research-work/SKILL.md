@@ -19,6 +19,23 @@ Define the target and checks before expanding a calculation.
 - Keep analytic checks in self-contained scripts that end with `assert`-style
   comparisons against the closed-form results stated in the paper.
 
+## Workspace knowledge
+
+Organize durable notes by scientific question. Reuse an investigation's README
+beside its derivations, scripts, and outputs. State the current answer, its
+assumptions and limits, and link to the decisive check. Keep scratch work in its
+natural format and record dated decisions in the project journal when present.
+
+Use Open Knowledge Format (OKF) v0.3 for these notes. When the first note is
+worth indexing, use the private workspace as the bundle root (`workspace/` in
+a kit project). Give its `index.md` YAML frontmatter with `okf_version: "0.3"`
+and list the notes under a heading with relative Markdown links. Give each
+indexed note a `type` such as `Research finding` and a descriptive `title`.
+Set `status: draft` explicitly for preliminary work. When a new note replaces
+an old one, mark the old note `status: deprecated`, set `superseded_by` to the
+replacement path, and update the index. Use `verified` only for an actual check
+of the note against its sources. Describe the scientific checks in the body.
+
 ## Code
 
 - Define each model and its observables once; figure scripts and notebooks

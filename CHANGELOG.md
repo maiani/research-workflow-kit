@@ -3,6 +3,12 @@
 This file records changes to the research workflow itself, independently of any
 paper, dataset, or public-code release created from the template.
 
+## Unreleased
+
+- The research skill uses Open Knowledge Format v0.3 for durable notes in the
+  private workspace. A question-based index appears when there is a finding
+  worth revisiting.
+
 ## 3.4.0 — 2026-12-08
 
 ### Migration from 3.3
