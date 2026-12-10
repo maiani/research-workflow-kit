@@ -67,12 +67,14 @@ evidence links current in `project.md`.
   in the commit message. Leave large generated data untracked. Nested commits
   require authorization.
 - Create remotes only when authorized. Use one GitHub account or organization
-  and the names `<slug>`, `<slug>-repository`, and `<slug>-manuscript`.
+  and the names `<slug>`, `<slug>-repository`, and `<slug>-manuscript`. A
+  separate public release repository takes a descriptive name.
 - Treat results as hypotheses until verified analytically or numerically. Record
   who checked each result, disagreements, and fragile effects. A rerun in the
   same session is not an independent check.
 - Change shared code on a branch. Only authorized public revisions reach
-  `main`. Publication, pushes, and external uploads require explicit approval.
+  `main`, or the public repository when releases go to a separate one.
+  Publication, pushes, and external uploads require explicit approval.
 
 ## Create structure when needed
 

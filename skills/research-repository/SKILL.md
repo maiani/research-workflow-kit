@@ -57,7 +57,9 @@ data/ figures/  generated outputs, ignored by Git
 
 - Work on a branch. Merge collaborators' changes and preserve fetched history.
 - At an authorized public revision, squash-merge the branch into `main`, so
-  `main` always represents the latest release.
+  `main` always represents the latest release. With a separate public
+  repository (see below), its `main` holds the releases instead, and finished
+  work may reach the private `main`.
 
 ## Release
 
@@ -84,3 +86,23 @@ uploading an archive.
 - Confirm the license and how to cite the code. Tag each release and record in
   the README which manuscript version it accompanies; add an archive DOI, for
   example from Zenodo, once one exists.
+
+### Separate public repository
+
+To keep the working history private, keep `<slug>-repository` private and
+publish each release as one squashed, tagged commit to a separate public
+repository with a descriptive name, added as the remote `public`. Never push a
+private branch, history, or tag there:
+
+```sh
+git fetch public
+tree=$(git rev-parse "<release-ref>^{tree}")
+parent=$(git rev-parse --verify --quiet public/main)  # empty at first release
+commit=$(git commit-tree "$tree" ${parent:+-p "$parent"} -m "Release <version>")
+git tag -a "<version>" "$commit" -m "<version>: <manuscript version>"
+git push public "$commit:refs/heads/main" "refs/tags/<version>"
+```
+
+Review the release tree rather than the private history, and connect the
+archive, such as Zenodo, to the public repository. Carry issues and
+contributions from the public repository back by hand.

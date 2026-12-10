@@ -8,6 +8,14 @@ paper, dataset, or public-code release created from the template.
 - The research skill uses Open Knowledge Format v0.3 for durable notes in the
   private workspace. A question-based index appears when there is a finding
   worth revisiting.
+- The repository skill describes an optional separate public repository:
+  `<slug>-repository` stays private with its full history, and each release is
+  published as one squashed, tagged commit to a public repository with a
+  descriptive name, through the remote `public`, using `git commit-tree` so no
+  private history or tag is pushed. Only the release tree then needs review.
+  The public repository's `main` holds the releases, and finished work may
+  reach the private `main`. The conventions name the extra repository and
+  allow that `main`.
 
 ## 3.4.0 — 2026-12-08
 
