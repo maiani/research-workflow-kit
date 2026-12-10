@@ -1,14 +1,20 @@
 # Research Workflow Kit
 
-Portable skills and project conventions for AI-assisted scientific research,
-from exploratory calculations to manuscript preparation. Each project owns its
-scientific choices, evidence, manuscript, environments, and local instructions.
+Portable skills and project conventions for the full lifecycle of AI-assisted
+scientific research, from the first question and exploratory calculations
+through collaboration, manuscript submission and revision, code release, and
+outreach. Each project owns its scientific choices, evidence, manuscript,
+environments, and local instructions.
 
 Install the kit once on your computer, then adopt it only in the projects where
 it is useful. The central checkout supplies the `research-setup` skill, and
 `manuscript-preflight` for pre-submission audits of any LaTeX manuscript; each
 project keeps its own pinned copy of the method, so it stays independent of the
 central checkout once initialized or adopted.
+
+For the layout of a research project, the role of each skill, and the reasons
+for keeping exploration, shared code, and the manuscript in separate Git
+histories, see the [design guide](docs/design.md).
 
 ## Install once with your agent
 
@@ -114,7 +120,7 @@ only in agent-specific memory. Do not edit `.workflow/`: updates replace it and
 refuse while it has local changes. After an update, agents check
 `.workflow/CHANGELOG.md` for changed defaults that an override replaces.
 
-## Layout
+## Kit source layout
 
 ```text
 skills/
