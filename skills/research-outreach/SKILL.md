@@ -9,6 +9,8 @@ Rules here are defaults; the project's AGENTS.md and the author's
 instructions override them.
 
 Start with the requested audience, the paper or project result, and its status.
+In a workflow project, take the stage, journal, and paper links from the
+frontmatter of `project.md`; without `arxiv` or `doi`, the result is unpublished.
 Check the central claim against its source. Say what was measured, calculated,
 or predicted, and keep the qualification that matters to the reader.
 Use the project's existing outreach location. In a workflow project starting

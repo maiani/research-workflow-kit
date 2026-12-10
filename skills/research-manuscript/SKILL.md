@@ -11,6 +11,11 @@ instructions override them.
 Preserve collaborator edits. Trace substantive claims to evidence and flag
 unverified interpretations and unresolved author decisions.
 
+In a workflow project, keep the target `journal`, the `funding` to
+acknowledge, and the `stage` in the frontmatter of `project.md`. Update the
+stage when writing starts and at submission, revision, and publication, and add
+the `arxiv` ID and `doi` once they exist.
+
 ## Set up and build
 
 - When writing starts and no manuscript repository exists, run

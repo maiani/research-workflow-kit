@@ -79,13 +79,16 @@ uploading an archive.
   intentional.
 - Check the results against the manuscript version being released, keep
   numerical settings and model choices explicit, and record the workflow version
-  used (`workflow.json`).
+  used (`python .workflow/workflow.py status`).
 - Before anything becomes public, review the files and history to be published
   for private paths, workspace references, credentials, unpublished data,
   oversized files, and the licenses of included material.
 - Confirm the license and how to cite the code. Tag each release and record in
-  the README which manuscript version it accompanies; add an archive DOI, for
-  example from Zenodo, once one exists.
+  the README which manuscript version it accompanies. Derive the README's
+  citation and `CITATION.cff` from the project's frontmatter (`project.md` in a
+  workflow project), adding ORCIDs where known. Record the public repository
+  URL and an archive DOI, for example from Zenodo, in that frontmatter first,
+  as `code` and `archive`.
 
 ### Separate public repository
 

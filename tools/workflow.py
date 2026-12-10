@@ -26,31 +26,35 @@ CONTENTS = (
     "LICENSE",
     "CHANGELOG.md",
 )
-# Placeholders that templates may use; `init` fills all of them, `add` all but WORKFLOW_BLOCK.
+# The kit's own record of the installed revision and update settings.
+INSTALLED = Path(".workflow/installed.json")
+# Placeholders that templates may use; `init` fills all of them, `add` all but INIT_ONLY.
 PLACEHOLDERS = (
     "PROJECT_SLUG",
     "PROJECT_TITLE",
     "PAPER_TITLE",
-    "AUTHOR",
     "AUTHORS",
+    "AUTHOR_TABLES",
     "DESCRIPTION",
     "DATE_ISO",
+    "FRONTMATTER",
     "WORKFLOW_BLOCK",
 )
+INIT_ONLY = ("FRONTMATTER", "WORKFLOW_BLOCK")
 TOKEN = re.compile(r"\{\{\s*([A-Z][A-Z0-9_]*)\s*\}\}")
 DEFAULT_SOURCE = "https://github.com/maiani/research-workflow-kit.git"
 VERSION = re.compile(r"v?(\d+)\.(\d+)\.(\d+)")
 BEGIN = "<!-- BEGIN research-workflow -->"
 END = "<!-- END research-workflow -->"
-# Written once and never refreshed, so it names no skill or version number: it routes
-# to the owned conventions file and to workflow.json, which updates keep current.
+# Written once and never refreshed, so it names no skill, version number, or file
+# but the owned conventions, which updates keep current.
 BLOCK = (
     BEGIN
     + """
 ## Shared research workflow
 
-This project uses the shared research workflow pinned in `.workflow/`;
-`workflow.json` records its version and update settings. Change either only with
+This project uses the shared research workflow pinned in `.workflow/`, which
+records its version and update settings. Change it only with
 `python .workflow/workflow.py`. At the start of each session, read
 `.workflow/conventions.md`: it sets the session routine and repository rules and
 names the skill for the current task. Every rule there is a default: this file
@@ -73,6 +77,110 @@ def read_json(path, default=None):
 
 def write_json(path, data):
     path.write_text(json.dumps(data, indent=2) + "\n")
+
+
+def state(root):
+    """Return the installed version, source, revision, pin, and mode.
+
+    Releases up to 3.4 kept these in workflow.json at the project root, which
+    still answers for an installation they made.
+    """
+    record = read_json(root / INSTALLED)
+    return record if "mode" in record else record | read_json(root / "workflow.json")
+
+
+QUOTED = re.compile(r"\"((?:[^\"\\]|\\.)*)\"|'((?:[^']|'')*)'")
+# One item of a flow list such as ["A", B]: a quoted string, or text up to a comma.
+FLOW_ITEM = re.compile(r"\"(?:[^\"\\]|\\.)*\"|'(?:[^']|'')*'|[^,\s][^,]*")
+
+
+def scalar(text):
+    """Read a YAML string written plain, in single quotes, or in double quotes."""
+    text = text.strip()
+    if match := QUOTED.match(text):
+        if match[2] is not None:
+            return match[2].replace("''", "'")
+        try:
+            return json.loads(f'"{match[1]}"')
+        except ValueError:
+            return match[1]
+    return re.split(r"\s#", text, maxsplit=1)[0].strip()
+
+
+def read_frontmatter(path):
+    """Read the top-level strings and string lists of a Markdown file's frontmatter.
+
+    The kit needs no packages, so this reads only the YAML it writes and its
+    usual hand-written forms: plain or quoted strings, and block or flow lists.
+    Nested values are skipped.
+    """
+    lines = path.read_text(encoding="utf-8").splitlines() if path.is_file() else []
+    if not lines or lines[0].rstrip() != "---":
+        return {}
+    data, key = {}, None
+    for line in lines[1:]:
+        if line.rstrip() in {"---", "..."}:
+            return data
+        if (item := re.match(r"\s*- (.*)", line)) and isinstance(data.get(key), list):
+            data[key].append(scalar(item[1]))
+        elif entry := re.match(r"([A-Za-z_][\w-]*):(?:\s+(.*))?$", line):
+            key, value = entry[1], (entry[2] or "").strip()
+            if not value or value.startswith("#"):
+                data[key] = []  # a block list follows, or nothing
+            elif value.startswith("["):
+                inner = value[1 : value.rfind("]")]
+                data[key] = [scalar(part) for part in FLOW_ITEM.findall(inner)]
+            else:
+                data[key] = scalar(value)
+    return {}  # no closing line: not frontmatter
+
+
+def format_frontmatter(title, slug, authors, stage=""):
+    """Write the frontmatter of project.md. JSON strings are valid YAML strings."""
+    lines = ["---"]
+    if title:
+        lines.append("title: " + json.dumps(title, ensure_ascii=False))
+    lines.append("slug: " + json.dumps(slug))
+    if authors:
+        lines.append("authors:")
+        lines += ["  - " + json.dumps(name, ensure_ascii=False) for name in authors]
+    if stage:
+        lines.append("stage: " + json.dumps(stage))
+    return "\n".join(lines + ["---"])
+
+
+def identity(root):
+    """Return the slug, title, and authors that project.md's frontmatter records."""
+    meta = read_frontmatter(root / "project.md")
+    title, authors = meta.get("title"), meta.get("authors", [])
+    authors = [authors] if isinstance(authors, str) else authors
+    return (
+        meta.get("slug") if isinstance(meta.get("slug"), str) else slugify(root.name),
+        title if isinstance(title, str) else "",
+        [name for name in authors if name],
+    )
+
+
+class Fragment(str):
+    """A placeholder value already written in its file's syntax: inserted unescaped."""
+
+
+def template_values(slug, title, authors, description, day):
+    """Placeholder values from the project's identity, for init and add alike."""
+    return {
+        "PROJECT_SLUG": slug,
+        "PROJECT_TITLE": title,
+        "PAPER_TITLE": title,
+        "AUTHORS": ", ".join(authors),
+        "AUTHOR_TABLES": Fragment(
+            ", ".join(
+                "{ name = " + json.dumps(name, ensure_ascii=False) + " }"
+                for name in authors
+            )
+        ),
+        "DESCRIPTION": description,
+        "DATE_ISO": day,
+    }
 
 
 def package_files(package):
@@ -153,16 +261,17 @@ def render(template, values):
                 raise ValueError(
                     f"unknown placeholder {match[1]} in {template.name}/{relative}"
                 )
-            if not values[match[1]]:
+            value = values[match[1]]
+            if not value:
                 raise ValueError(
                     f"{relative} needs {match[1]}; record the project title and "
-                    "authors in workflow.json first."
+                    "authors in the frontmatter of project.md first."
                 )
             # TOML strings need escaped quotes and backslashes.
             return (
-                json.dumps(values[match[1]], ensure_ascii=False)[1:-1]
-                if path.suffix == ".toml"
-                else values[match[1]]
+                json.dumps(value, ensure_ascii=False)[1:-1]
+                if path.suffix == ".toml" and not isinstance(value, Fragment)
+                else value
             )
 
         rendered[relative] = TOKEN.sub(replace, path.read_text(encoding="utf-8"))
@@ -186,13 +295,31 @@ def attach(root):
         path.write_text(text.rstrip() + "\n\n" + BLOCK + "\n")
 
 
+def describe(root, title, authors):
+    """Record a title and authors given at adoption in the frontmatter of project.md.
+
+    Creates project.md or adds frontmatter to it, but never edits existing frontmatter.
+    """
+    if not title and not authors:
+        return
+    path = root / "project.md"
+    text = path.read_text(encoding="utf-8") if path.exists() else ""
+    if text.split("\n", 1)[0].rstrip() == "---":
+        print("project.md already has frontmatter; add the title and authors there.")
+        return
+    body = text or (f"# {title}\n" if title else "")
+    path.write_text(
+        format_frontmatter(title, slugify(root.name), authors)
+        + "\n"
+        + ("\n" + body if body else ""),
+        encoding="utf-8",
+    )
+
+
 def ownership_problem(root):
     """Why an update would refuse to replace `.workflow/`, or None."""
     package = root / ".workflow"
-    if (
-        package.is_symlink()
-        or read_json(root / "workflow.json").get("mode") == "editable"
-    ):
+    if package.is_symlink() or state(root).get("mode") == "editable":
         return "Editable installation: manage the development checkout separately."
     if package.exists():
         metadata = read_json(package / "installed.json")
@@ -208,13 +335,18 @@ def ensure_owned(root):
 
 def status(root):
     """Describe the installed workflow without using the network."""
-    config = read_json(root / "workflow.json")
-    pin = f", pinned to {config['pin']}" if config.get("pin") else ""
+    record = state(root)
+    pin = f", pinned to {record['pin']}" if record.get("pin") else ""
     print(
-        f"Workflow {config.get('version', 'unknown')} ({config.get('mode', 'snapshot')}{pin})"
+        f"Workflow {record.get('version', 'unknown')} ({record.get('mode', 'snapshot')}{pin})"
     )
-    print(f"Source: {config.get('source', DEFAULT_SOURCE)}")
+    print(f"Source: {record.get('source', DEFAULT_SOURCE)}")
     print(ownership_problem(root) or ".workflow/ matches the installed revision.")
+    if (root / "workflow.json").exists() and "mode" in read_json(root / INSTALLED):
+        print(
+            "workflow.json is no longer read: move its title, slug, and author into "
+            "the frontmatter of project.md, then delete it."
+        )
 
 
 def install(
@@ -225,13 +357,13 @@ def install(
     pin="",
     editable=False,
     verified=False,
-    metadata=None,
 ):
     """Attach the kit or replace a managed snapshot in an existing project root.
 
     source_package supplies the files for this installation. origin is the Git
     source saved for future updates. The selected release's internal installer
     receives verified=True after the installed version has checked ownership.
+    The snapshot carries its own record, so files and record change together.
     """
     root = root.resolve(strict=True)
     source_package = source_package.resolve(strict=True)
@@ -243,26 +375,20 @@ def install(
         # rules that wrote installed.json; this version's rules may differ.
         ensure_owned(root)
     target = root / ".workflow"
-    attached = (root / "workflow.json").exists()
-    config = read_json(root / "workflow.json")
+    attached = target.exists()
     if revision == "development":
         revision = source_revision(source_package)
     # An editable install follows its checkout, so any recorded label would go stale.
     version = "editable" if editable else version_label(source_package, revision)
-    config.update(
+    # Updates pass the project's source and pin on; the rest describes this revision.
+    record = dict(
         version=version,
         source=origin,
         revision=revision,
         pin=pin,
         mode="editable" if editable else "snapshot",
     )
-    config.pop("updates", None)  # retired update-check setting
-    config.setdefault("slug", slugify(root.name))
-    config.setdefault("title", root.name)
-    config.setdefault("author", "")
-    config.update(metadata or {})
-    # Stage on the target filesystem so the directory swaps use rename. Keep
-    # the previous package until the new workflow.json has been written.
+    # Stage on the target filesystem so the directory swap uses rename.
     with tempfile.TemporaryDirectory(
         prefix=".workflow-install-", dir=root
     ) as temporary:
@@ -283,19 +409,15 @@ def install(
                     )
                 else:
                     shutil.copy2(original, stage / name)
-            write_json(
-                stage / "installed.json",
-                {"revision": revision, "hashes": digest(stage)},
-            )
+            # The next update compares these hashes to detect local edits.
+            record["hashes"] = digest(stage)
+        write_json(stage / INSTALLED.name, record)
         backup = Path(temporary) / "previous"
         if target.exists():
             target.rename(backup)
         try:
             stage.rename(target)
-            write_json(root / "workflow.json", config)
         except Exception:
-            if target.exists():
-                shutil.rmtree(target)
             if backup.exists():
                 backup.rename(target)
             raise
@@ -323,10 +445,10 @@ def update(root, to=None, unpin=False, source=None, dry_run=False):
     A dry run still checks local ownership and resolves the revision in a
     temporary clone. It returns before invoking the installer.
     """
-    config = read_json(root / "workflow.json")
+    record = state(root)
     ensure_owned(root)
-    origin = source or config.get("source", DEFAULT_SOURCE)
-    pin = "" if unpin else config.get("pin", "")
+    origin = source or record.get("source", DEFAULT_SOURCE)
+    pin = "" if unpin else record.get("pin", "")
     if to:
         pin = to
     with tempfile.TemporaryDirectory(prefix="research-update-") as temporary:
@@ -352,8 +474,8 @@ def update(root, to=None, unpin=False, source=None, dry_run=False):
             )
         if dry_run:
             target = f"{selected}{' (pinned)' if pin else ''} ({revision[:12]})"
-            installed = config.get("version", "unknown")
-            if revision == config.get("revision"):
+            installed = record.get("version", "unknown")
+            if revision == record.get("revision"):
                 print(f"Up to date: {target}.")
                 return
             print(f"Would update from {installed} to {target}; nothing changed.")
@@ -378,22 +500,26 @@ def update(root, to=None, unpin=False, source=None, dry_run=False):
             ],
             check=True,
         )
-        # Installers before 3.1 keep a previous label; name the selected revision here.
-        config = read_json(root / "workflow.json")
-        config["version"] = version_label(checkout, revision)
-        write_json(root / "workflow.json", config)
+        # Installers before 3.1 keep a previous label; name the selected revision
+        # where the installed release reads it, workflow.json for releases up to 3.4.
+        path = root / INSTALLED
+        if "mode" not in read_json(path):
+            path = root / "workflow.json"
+        record = read_json(path)
+        record["version"] = version_label(checkout, revision)
+        write_json(path, record)
         print(
             f"Updated shared workflow to {selected} ({revision[:12]}). Project files preserved."
         )
 
 
 def add(root, component):
-    """Render a component using the project's metadata and this kit's templates.
+    """Render a component from project.md's frontmatter and this kit's templates.
 
     A new manuscript or shared repository requires a fresh directory. Response
     and outreach files can join existing folders if their paths are free.
     """
-    config = read_json(root / "workflow.json")
+    slug, title, authors = identity(root)
     destinations = {
         "manuscript": "manuscript",
         "repository": "repository",
@@ -411,15 +537,8 @@ def add(root, component):
         raise ValueError(
             f"{destination} already exists; preserve it rather than creating a new repository."
         )
-    values = {
-        "PROJECT_SLUG": config.get("slug", root.name),
-        "PROJECT_TITLE": config.get("title", root.name),
-        "PAPER_TITLE": config.get("title", root.name),
-        "AUTHOR": config.get("author", ""),
-        "AUTHORS": config.get("author", ""),
-        "DESCRIPTION": config.get("title", root.name),
-        "DATE_ISO": datetime.now(timezone.utc).date().isoformat(),
-    }
+    day = datetime.now(timezone.utc).date().isoformat()
+    values = template_values(slug, title, authors, title, day)
     with tempfile.TemporaryDirectory(prefix="research-component-") as temporary:
         stage = Path(temporary) / component
         shutil.copytree(PACKAGE / "templates" / component, stage)
@@ -468,8 +587,14 @@ def main():
         default=DEFAULT_SOURCE,
         help="Git URL or local repository to record for future updates",
     )
-    adopt.add_argument("--title", help="project title, used by optional components")
-    adopt.add_argument("--author", help="project authors, used by optional components")
+    adopt.add_argument(
+        "--title", help="project title, recorded in project.md for later components"
+    )
+    adopt.add_argument(
+        "--author",
+        action="append",
+        help="project author, recorded in project.md; repeat for each author",
+    )
     commands.add_parser(
         "status", help="Show the installed version and local changes, offline"
     )
@@ -512,18 +637,13 @@ def main():
                 raise ValueError(
                     "Workflow already attached; use update or preserve it before switching modes."
                 )
-            metadata = {
-                key: value
-                for key, value in [("title", args.title), ("author", args.author)]
-                if value
-            }
             install(
                 root,
                 runtime(args.editable) if args.editable else PACKAGE,
                 origin=args.source,
                 editable=bool(args.editable),
-                metadata=metadata,
             )
+            describe(root, args.title, args.author or [])
         elif args.command == "_install":
             install(
                 args.target,
@@ -532,9 +652,9 @@ def main():
                 pin=args.pin,
                 verified=True,
             )
-        elif not (root / "workflow.json").is_file():
+        elif not (root / ".workflow").is_dir():
             raise ValueError(
-                "No workflow.json found; run from the project root or use --root."
+                "No .workflow/ found; run from the project root or use --root."
             )
         elif args.command == "status":
             status(root)

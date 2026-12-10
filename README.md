@@ -67,15 +67,18 @@ Create an empty project folder and run:
 
 ```sh
 python /path/to/research-workflow-kit/research_workflow.py init \
-  /path/to/project --title "Project title" --author "Author"
+  /path/to/project --title "Project title" --author "First Author" \
+  --author "Second Author"
 ```
 
 This creates `project.md`, `AGENTS.md`, a private `workspace/`, a bibliography,
-a dated journal, and the hidden `.workflow/` snapshot. The private root Git
-repository gets a local initial commit; pass `--commit` to also commit new
-manuscript or artifact repositories. `--manuscript` and `--repository` create
-those components immediately; `--overleaf-url URL` clones an existing Overleaf
-manuscript instead, preserving its content and never committing into it.
+a dated journal, and the hidden `.workflow/` snapshot. The frontmatter of
+`project.md` holds the title, slug, authors, and stage, and later collects
+publication identifiers. The private root Git repository gets a local initial
+commit; pass `--commit` to also commit new manuscript or artifact repositories. `--manuscript` and
+`--repository` create those components immediately; `--overleaf-url URL` clones
+an existing Overleaf manuscript instead, preserving its content and never
+committing into it.
 
 Nothing else is created in advance. When a task needs an optional component, run
 from the project root:
@@ -88,8 +91,7 @@ python .workflow/workflow.py add outreach     # project-root outreach/README.md
 ```
 
 Response requires a manuscript repository. Outreach can start at any time and
-belongs to the private root repository. If only `manuscript/outreach/` exists,
-the command uses that folder. Both commands preserve existing files.
+belongs to the private root repository. Both commands preserve existing files.
 
 ## Adopt an existing project
 
@@ -100,14 +102,10 @@ python /path/to/research-workflow-kit/research_workflow.py adopt \
   --title "Project title" --author "Author"
 ```
 
-Adoption installs `.workflow/`, writes `workflow.json`, and appends a short
-block to `AGENTS.md` pointing the agent at `.workflow/conventions.md`. It
-creates no scaffold, moves no research files, and does not change existing
-repositories. The title and authors are optional; they fill in components added
-later.
-
-Instructions copied from an older version of the workflow remain local overrides
-in AGENTS.md: review outdated rules selectively rather than replacing the file.
+Adoption installs `.workflow/` and appends a short block to `AGENTS.md` pointing
+the agent at `.workflow/conventions.md`. It creates no scaffold, moves no
+research files, and does not change existing repositories. The optional title
+and authors go into the frontmatter of `project.md` for later components.
 
 ## Defaults and overrides
 
@@ -139,7 +137,7 @@ research_workflow.py    install, init, adopt, and project commands
 ### How the commands fit together
 
 Use `research_workflow.py` in a kit checkout. Projects install that launcher
-as `.workflow/workflow.py` so their existing commands keep working.
+as `.workflow/workflow.py`.
 
 | When you run | Where the work happens |
 | --- | --- |
@@ -160,10 +158,10 @@ python .workflow/workflow.py update --to v3.0.0
 python .workflow/workflow.py update --unpin
 ```
 
-`workflow.json` records the installed `version`: a release tag such as `v3.0.0`,
-or the nearest tag plus commits for an unreleased revision. The project's
-AGENTS.md points there rather than copying a number that updates would make
-stale.
+`.workflow/installed.json` records the installed `version`: a release tag such
+as `v3.0.0`, or the nearest tag plus commits for an unreleased revision. The
+project's AGENTS.md points there rather than copying a number that updates would
+make stale.
 
 Normal updates select the latest stable numeric release tag; `--to` pins a tag
 or commit until `--unpin`. `--dry-run` reports what an update with the same
@@ -175,14 +173,10 @@ changes that would make an update refuse.
 Before an update, the installed manager compares the files in `.workflow/`
 with the hashes in `.workflow/installed.json`. If files were added, edited, or
 removed, it stops so you can review those changes. After this check, the
-selected revision's installer replaces the snapshot and updates `workflow.json`.
+selected revision's installer replaces the snapshot.
 The templates in the snapshot are available for future components. To bring a
 template change into an existing manuscript or code repository, compare it with
 the project's copy and apply the changes you want.
-
-Keep `workflow.json` and `.workflow/` in project version control. Versions
-before 3.0 cannot be selected with `--to`; 2.x projects adopt the workflow
-instead.
 
 ## Develop improvements across projects
 

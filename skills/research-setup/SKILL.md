@@ -16,16 +16,17 @@ When asked to adopt the workflow, inspect the project's instructions and
 repository boundaries first. Run from its root:
 
 ```sh
-python <kit-root>/research_workflow.py adopt [--title "<title>"] [--author "<authors>"]
+python <kit-root>/research_workflow.py adopt [--title "<title>"] [--author "<author>" ...]
 ```
 
-Pass known titles and authors for future components. Adoption adds a pinned
-snapshot and an `AGENTS.md` pointer. Preserve local rules. Compare them, and
-any conventions the author has given agents elsewhere, with
-`.workflow/conventions.md`; list each conflict for the author and record the
-ones kept under `## Workflow overrides` in AGENTS.md. Adoption alone grants no
-permission to change science, environments, manuscript settings, remotes, or
-publication status.
+Pass the known title and authors, one `--author` each, for later components.
+Adoption adds a pinned snapshot and an `AGENTS.md` pointer, and records them in
+the frontmatter of `project.md`; add them by hand to existing frontmatter.
+Preserve local rules. Compare them, and any conventions the author has given
+agents elsewhere, with `.workflow/conventions.md`; list each conflict for the
+author and record the ones kept under `## Workflow overrides` in AGENTS.md.
+Adoption alone grants no permission to change science, environments, manuscript
+settings, remotes, or publication status.
 Use `--editable /path/to/checkout` only for an explicitly designated pilot.
 
 ## New projects
@@ -43,7 +44,7 @@ choices to begin.
 
 ```sh
 python <kit-root>/research_workflow.py init "$PWD" \
-  --title "<title>" --author "<authors>" --desc "<objective>" \
+  --title "<title>" --author "<author>" [--author ...] --desc "<objective>" \
   [--rename-to "<confirmed-slug>"] [--overleaf-url "<url-or-id>"]
 ```
 
@@ -57,8 +58,9 @@ Remote creation and publication require explicit authorization.
 
 ## Verify and continue
 
-Read the project's `AGENTS.md`. Check the installed snapshot and metadata. After
-initialization, also verify the dated journal, bibliography, and independent Git
-roots for any requested components. Confirm root Git excludes them. Continue the
-research task using `.workflow/conventions.md` and record the objective,
-evidence, and next action in the project context and journal.
+Read the project's `AGENTS.md`. Check `python .workflow/workflow.py status` and
+the frontmatter of `project.md`. After initialization, also verify the dated
+journal, bibliography, and independent Git roots for any requested components.
+Confirm root Git excludes them. Continue the research task using
+`.workflow/conventions.md` and record the objective, evidence, and next action
+in the project context and journal.

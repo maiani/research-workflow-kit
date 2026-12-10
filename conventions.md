@@ -85,9 +85,10 @@ a requested talk or slide deliverable.
 ## Workflow updates
 
 Update the kit only on request. Preserve project files, scientific environments,
-and build settings. Record `version` from `workflow.json` when it matters for
-reproducibility. After an update, read `.workflow/CHANGELOG.md` from the previous
-version on and report any changed default that a recorded override replaces.
+and build settings. When reproducibility depends on it, record the version that
+`python .workflow/workflow.py status` reports. After an update, read
+`.workflow/CHANGELOG.md` from the previous version on and report any changed
+default that a recorded override replaces.
 
 When work reveals a reusable lesson, improve the kit's development checkout
 without project data, validate it, and record the lesson in the journal. Release

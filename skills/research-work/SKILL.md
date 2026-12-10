@@ -41,8 +41,8 @@ of the note against its sources. Describe the scientific checks in the body.
 - Define each model and its observables once; figure scripts and notebooks
   import them. Private experiments may reuse shared code, never the reverse.
 - When signs, bases, units, or normalizations become nontrivial, record them in
-  one conventions note linked from `project.md`. Check physical invariants when
-  changing conventions across code, manuscript, and figures.
+  one conventions note linked from the project's `AGENTS.md`. Check physical
+  invariants when changing conventions across code, manuscript, and figures.
 - For exploratory plots in `workspace/`, use the existing plotting tools and
   stop when the plot answers the research question. Saving it with the
   experiment needs no figure guide, FigWorks skill, or presentation polish.

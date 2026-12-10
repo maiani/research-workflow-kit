@@ -31,8 +31,7 @@ own layout, repositories, and build tools.
 ├── workspace/                 private investigations, inputs, and outputs
 ├── .gitignore                 private root's Git exclusions
 ├── AGENTS.md                  local instructions and workflow overrides
-├── project.md                 objective, authors, current status, next action
-└── workflow.json              installed workflow revision and project metadata
+└── project.md                 title, authors, stage, and identifiers; objective, next action
 ```
 
 ### A short project summary and a dated research record
@@ -128,10 +127,10 @@ Inside a project, a short block in `AGENTS.md` points to
 `.workflow/conventions.md`, which directs the agent to the relevant task skill.
 A release can reorganize the skills without rewriting each project's instructions.
 
-By default, the project keeps a versioned snapshot in `.workflow/` and records
-its revision in `workflow.json`. Two projects can therefore use different kit
-versions, and a collaborator can read the conventions that applied to a given
-revision. Updates replace kit-owned material. The project owns its science,
-environments, build settings, and lasting overrides in `AGENTS.md`. Keeping
-those decisions in version control makes them available to the next collaborator
-or agent, whichever client they use.
+By default, the project keeps a versioned snapshot in `.workflow/` that records
+its own revision. Two projects can therefore use different kit versions, and a
+collaborator can read the conventions that applied to a given revision. Updates
+replace kit-owned material. The project owns its science, environments, build
+settings, and lasting overrides in `AGENTS.md`. Keeping those decisions in
+version control makes them available to the next collaborator or agent,
+whichever client they use.

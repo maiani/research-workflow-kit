@@ -16,6 +16,20 @@ SKILL = Path(__file__).resolve().parents[1]
 PACKAGE = SKILL
 SCRIPT = PACKAGE / "tools/workflow.py"
 RELATIVE = "."
+spec = importlib.util.spec_from_file_location("workflow", SCRIPT)
+workflow = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(workflow)
+
+
+def has_revision(ref):
+    """Whether this checkout's history includes a release, for migration tests."""
+    return (
+        subprocess.run(
+            ["git", "-C", str(SKILL), "rev-parse", "--verify", "--quiet", ref],
+            capture_output=True,
+        ).returncode
+        == 0
+    )
 
 
 class WorkflowTests(unittest.TestCase):
@@ -51,12 +65,12 @@ class WorkflowTests(unittest.TestCase):
             env=self.env,
         ).strip()
 
-    def config(self, **values):
-        path = self.project / "workflow.json"
-        config = json.loads(path.read_text())
-        config.update(values)
-        path.write_text(json.dumps(config))
-        return config
+    def state(self, **values):
+        path = self.project / ".workflow/installed.json"
+        record = json.loads(path.read_text())
+        record.update(values)
+        path.write_text(json.dumps(record))
+        return record
 
     def releases(self):
         repo = self.base / "upstream"
@@ -67,21 +81,21 @@ class WorkflowTests(unittest.TestCase):
         )
         self.git(repo, "init", "-b", "main")
         revisions = []
+        script = repo / "tools/workflow.py"
+
+        def patch(old, new):
+            text = script.read_text()
+            self.assertEqual(text.count(old), 1, old)
+            script.write_text(text.replace(old, new))
+
         for version in ["3.0.0", "3.1.0"]:
             (repo / RELATIVE / "release.txt").write_text(version)
             if version == "3.0.0":
                 # Like the real 3.0.0, this installer records no version label.
-                script = repo / "tools/workflow.py"
-                script.write_text(script.read_text().replace("version=version,", ""))
+                patch("version=version,", "")
             # The second release adds new installer behavior, proving re-execution.
             if version == "3.1.0":
-                script = repo / "tools/workflow.py"
-                script.write_text(
-                    script.read_text().replace(
-                        "config.update(metadata or {})",
-                        "config.update(metadata or {}, new_installer_ran=True)",
-                    )
-                )
+                patch("pin=pin,", "pin=pin, new_installer_ran=True,")
             self.git(repo, "add", ".")
             self.git(repo, "commit", "-m", version)
             self.git(repo, "tag", "v" + version)
@@ -120,7 +134,8 @@ class WorkflowTests(unittest.TestCase):
             check=True,
             capture_output=True,
         )
-        self.assertTrue((self.project / "workflow.json").exists())
+        self.assertEqual(self.state()["mode"], "snapshot")
+        self.assertFalse((self.project / "workflow.json").exists())
         self.assertFalse((self.project / "repository").exists())
         self.assertFalse((self.project / ".agents").exists())
 
@@ -169,9 +184,15 @@ class WorkflowTests(unittest.TestCase):
             (self.project / ".workflow/CHANGELOG.md").read_text(),
             (SKILL / "CHANGELOG.md").read_text(),
         )
-        self.assertTrue(
-            json.loads((self.project / "workflow.json").read_text())["version"]
+        # One file records the project's identity; the kit keeps its state in .workflow/.
+        self.assertEqual(
+            workflow.identity(self.project), ("paper", "Paper", ['A "quoted" author'])
         )
+        self.assertIn("\n# Paper\n", (self.project / "project.md").read_text())
+        meta = workflow.read_frontmatter(self.project / "project.md")
+        self.assertEqual(meta["stage"], "exploration")
+        self.assertFalse((self.project / "workflow.json").exists())
+        self.assertTrue(self.state()["version"])
         launcher = self.project / ".workflow/workflow.py"
         self.assertTrue(
             (launcher.parent / "skills/research-outreach/SKILL.md").is_file()
@@ -248,26 +269,24 @@ class WorkflowTests(unittest.TestCase):
     def test_release_pin_rollback_and_dirty_protection(self):
         repo, revisions = self.releases()
         self.run_cli("adopt", "--source", str(repo))
-        self.config(custom={"preserve": True})
         (self.project / "AGENTS.md").write_text(
             "Local instructions stay exactly unchanged\n"
         )
         (self.project / "model.py").write_text('MODEL = "fixed"\n')
         self.run_cli("update", "--to", "v3.0.0")
-        self.assertEqual(self.config()["revision"], revisions[0])
+        self.assertEqual(self.state()["revision"], revisions[0])
         self.run_cli("update")
-        self.assertEqual(self.config()["revision"], revisions[0])
+        self.assertEqual(self.state()["revision"], revisions[0])
         self.run_cli("update", "--unpin")
-        self.assertEqual(self.config()["revision"], revisions[1])
-        self.assertEqual(self.config()["version"], "v3.1.0")
-        self.assertTrue(self.config()["new_installer_ran"])
+        self.assertEqual(self.state()["revision"], revisions[1])
+        self.assertEqual(self.state()["version"], "v3.1.0")
+        self.assertTrue(self.state()["new_installer_ran"])
         self.run_cli("update", "--to", "v3.0.0")
         # The older installer keeps the previous label; the updater must correct it.
-        self.assertEqual(self.config()["version"], "v3.0.0")
+        self.assertEqual(self.state()["version"], "v3.0.0")
         report = self.run_cli("status").stdout
         self.assertIn("Workflow v3.0.0 (snapshot, pinned to v3.0.0)", report)
         self.assertIn("matches the installed revision", report)
-        self.assertEqual(self.config()["custom"], {"preserve": True})
         self.assertEqual((self.project / "model.py").read_text(), 'MODEL = "fixed"\n')
         self.assertEqual(
             (self.project / "AGENTS.md").read_text(),
@@ -293,36 +312,111 @@ class WorkflowTests(unittest.TestCase):
         self.assertIn(
             "to v3.1.0", self.run_cli("update", "--dry-run", "--unpin").stdout
         )
-        self.assertEqual(self.config()["revision"], revisions[0])
-        self.assertEqual(self.config()["pin"], "v3.0.0")
-        self.config(source=str(self.base / "missing"))
+        self.assertEqual(self.state()["revision"], revisions[0])
+        self.assertEqual(self.state()["pin"], "v3.0.0")
+        self.state(source=str(self.base / "missing"))
         self.run_cli("update", "--dry-run", ok=False)
 
     def test_clean_release_checkout_is_up_to_date(self):
         repo, revisions = self.releases()
         self.run_cli("adopt", "--source", str(repo), script=repo / "tools/workflow.py")
-        self.assertEqual(self.config()["revision"], revisions[1])
+        self.assertEqual(self.state()["revision"], revisions[1])
         self.assertIn("Up to date: v3.1.0", self.run_cli("update", "--dry-run").stdout)
 
-    def test_adoption_metadata_for_later_components(self):
+    def test_adoption_records_identity_in_project_md(self):
         self.project = self.base / "My Paper"
         self.project.mkdir()
         self.run_cli("adopt")
-        self.assertEqual(self.config()["slug"], "my-paper")
-        # Components never receive empty metadata.
-        self.assertIn(
-            "workflow.json", self.run_cli("add", "repository", ok=False).stderr
-        )
+        self.assertFalse((self.project / "project.md").exists())
+        # Components never receive empty metadata; the slug follows the folder.
+        self.assertIn("project.md", self.run_cli("add", "repository", ok=False).stderr)
         self.assertFalse((self.project / "repository").exists())
+        self.run_cli("add", "manuscript")
+        latexmkrc = (self.project / "manuscript/.latexmkrc").read_text()
+        self.assertIn("my-paper.tex", latexmkrc)
+        # A title and authors join an existing summary as frontmatter.
         self.project = self.base / "with-metadata"
         self.project.mkdir()
-        self.run_cli("adopt", "--title", "Paper", "--author", "A. Author")
+        (self.project / "project.md").write_text("# Notes\nExisting summary\n")
+        authors = ["A. Author", 'B. "Quoted" Author, Jr.']
+        self.run_cli(
+            "adopt",
+            "--title",
+            "Paper: one",
+            "--author",
+            authors[0],
+            "--author",
+            authors[1],
+        )
+        text = (self.project / "project.md").read_text()
+        self.assertTrue(text.startswith("---\n"))
+        self.assertTrue(text.endswith("---\n\n# Notes\nExisting summary\n"))
+        self.assertEqual(
+            workflow.identity(self.project), ("with-metadata", "Paper: one", authors)
+        )
         self.run_cli("add", "repository")
         manifest = tomllib.loads(
             (self.project / "repository/pyproject.toml").read_text()
         )
         self.assertEqual(manifest["project"]["name"], "with-metadata")
-        self.assertEqual(manifest["project"]["authors"], [{"name": "A. Author"}])
+        self.assertEqual(
+            manifest["project"]["authors"], [{"name": name} for name in authors]
+        )
+        readme = (self.project / "repository/README.md").read_text()
+        self.assertTrue(readme.startswith("# Paper: one\n"))
+        # Without a summary, adoption starts one; existing frontmatter stays as written.
+        self.project = self.base / "new-summary"
+        self.project.mkdir()
+        self.run_cli("adopt", "--title", "Paper")
+        self.assertEqual(
+            (self.project / "project.md").read_text(),
+            '---\ntitle: "Paper"\nslug: "new-summary"\n---\n\n# Paper\n',
+        )
+        self.project = self.base / "own-frontmatter"
+        self.project.mkdir()
+        own = "---\ntitle: Mine\n---\nBody\n"
+        (self.project / "project.md").write_text(own)
+        result = self.run_cli("adopt", "--author", "A. Author")
+        self.assertIn("already has frontmatter", result.stdout)
+        self.assertEqual((self.project / "project.md").read_text(), own)
+
+    @unittest.skipUnless(has_revision("v3.4.0"), "needs the v3.4.0 release tag")
+    def test_update_from_3_4_retires_workflow_json(self):
+        # The next release is this working tree, committed on top of the real history.
+        upstream = self.base / "upstream"
+        self.git(self.base, "clone", "--quiet", str(SKILL), str(upstream))
+        shutil.copytree(
+            PACKAGE,
+            upstream,
+            ignore=shutil.ignore_patterns(".git", "__pycache__"),
+            dirs_exist_ok=True,
+        )
+        self.git(upstream, "add", "-A")
+        self.git(upstream, "commit", "--quiet", "--allow-empty", "-m", "Next")
+        current = self.git(upstream, "rev-parse", "HEAD")
+        self.run_cli("adopt", "--source", str(upstream))
+        # Rolling back to 3.4 restores its workflow.json, with the selected label.
+        self.run_cli("update", "--to", "v3.4.0")
+        legacy = json.loads((self.project / "workflow.json").read_text())
+        self.assertEqual(legacy["version"], "v3.4.0")
+        old = self.project / ".workflow/tools/workflow.py"
+        self.assertIn("Workflow v3.4.0", self.run_cli("status", script=old).stdout)
+        self.assertIn("Workflow v3.4.0", self.run_cli("status").stdout)
+        # The 3.4 manager runs the new installer, then relabels workflow.json.
+        self.run_cli("update", "--to", current, script=old)
+        record = self.state()
+        self.assertEqual(
+            [record[key] for key in ["mode", "revision", "pin", "source"]],
+            ["snapshot", current, current, str(upstream)],
+        )
+        self.assertTrue((self.project / "workflow.json").exists())
+        report = self.run_cli("status").stdout
+        self.assertIn("matches the installed revision", report)
+        self.assertIn("workflow.json is no longer read", report)
+        self.assertIn("project.md", self.run_cli("add", "repository", ok=False).stderr)
+        (self.project / "workflow.json").unlink()
+        self.assertNotIn("workflow.json", self.run_cli("status").stdout)
+        self.assertIn("Up to date", self.run_cli("update", "--dry-run").stdout)
 
     def test_central_entry_uses_project_snapshot(self):
         self.run_cli("adopt", "--author", "A. Author")
@@ -374,7 +468,9 @@ class WorkflowTests(unittest.TestCase):
         )
 
     def test_editable_mode_never_updates_checkout(self):
-        self.run_cli("adopt", "--editable", str(PACKAGE), "--author", "A. Author")
+        self.run_cli(
+            "adopt", "--editable", str(PACKAGE), "--title", "Paper", "--author", "A"
+        )
         package = self.project / ".workflow"
         # Only the kit files are linked, not the checkout's history, tests, or docs.
         self.assertFalse(package.is_symlink())
@@ -384,6 +480,7 @@ class WorkflowTests(unittest.TestCase):
         self.assertTrue((package / "conventions.md").is_symlink())
         for absent in [".git", "tests", "README.md", "AGENTS.md"]:
             self.assertFalse((package / absent).exists())
+        self.assertEqual(self.state()["mode"], "editable")
         self.run_cli("add", "repository")
         self.run_cli("update", ok=False)
         self.assertIn("Editable installation", self.run_cli("status").stdout)

@@ -6,7 +6,7 @@
 
 | Path | Contents | Git repository | Visibility |
 | --- | --- | --- | --- |
-| `project.md` | Objective, current stage, next action, links to evidence | root | Private |
+| `project.md` | Frontmatter with title, authors, stage, and publication identifiers; objective, next action, links to evidence | root | Private |
 | `journal/` | One `YYYY-MM-DD.md` per day, opening with a Previous session summary | root | Private |
 | `workspace/` | Exploration: derivations, code, notes, scratch experiments | root | Private; never shared |
 | `bibliography/` | `{{ PROJECT_SLUG }}.bib`, a superset of the manuscript's references | root | Private |

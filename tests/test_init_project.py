@@ -175,8 +175,14 @@ class InitializationTests(unittest.TestCase):
         manifest = tomllib.loads(
             (self.target / "repository/pyproject.toml").read_text()
         )
-        self.assertEqual(manifest["project"]["authors"], [{"name": author}])
-        self.assertIn(author, (self.target / "project.md").read_text())
+        authors = ["Test Author", author]
+        self.assertEqual(
+            manifest["project"]["authors"], [{"name": name} for name in authors]
+        )
+        self.assertEqual(
+            initializer.workflow.identity(self.target),
+            ("test-project", "A test project", authors),
+        )
 
     def test_overleaf_preserves_remote_content(self):
         remote = self.root / "remote"
@@ -195,7 +201,7 @@ class InitializationTests(unittest.TestCase):
                 target=str(self.target),
                 check=False,
                 title="Test",
-                author="Test Author",
+                author=["Test Author"],
                 rename_to=None,
                 date="2030-01-02",
                 overleaf_url="12345678",
@@ -297,7 +303,7 @@ class InitializationTests(unittest.TestCase):
                 target=str(self.target),
                 check=False,
                 title="Test",
-                author="Test",
+                author=["Test"],
                 rename_to="renamed",
                 date="2030-01-02",
                 overleaf_url="12345678",

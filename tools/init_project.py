@@ -69,11 +69,11 @@ def check_templates():
         for path in folder.rglob("*"):
             if path.name in {".git", ".venv", "__pycache__"}:
                 raise ValueError(f"development artifact in template: {path}")
-        # Only init supplies the AGENTS.md block; optional components must not use it.
+        # Only init supplies the AGENTS.md block and project.md's frontmatter.
         keys = [
             k
             for k in workflow.PLACEHOLDERS
-            if folder == TEMPLATE or k != "WORKFLOW_BLOCK"
+            if folder == TEMPLATE or k not in workflow.INIT_ONLY
         ]
         workflow.render(folder, dict.fromkeys(keys, "check"))
 
@@ -112,14 +112,13 @@ def initialize(args):
         raise ValueError(f"renamed target already exists: {destination}")
     day = date.fromisoformat(args.date).isoformat()
     remote = overleaf_remote(args.overleaf_url) if args.overleaf_url else None
-    values = dict(
-        PROJECT_SLUG=slug,
-        PROJECT_TITLE=args.title,
-        PAPER_TITLE=args.title,
-        AUTHORS=args.author,
-        AUTHOR=args.author,
-        DESCRIPTION=args.desc or args.title,
-        DATE_ISO=day,
+    values = workflow.template_values(
+        slug, args.title, args.author, args.desc or args.title, day
+    )
+    values.update(
+        FRONTMATTER=workflow.format_frontmatter(
+            args.title, slug, args.author, stage="exploration"
+        ),
         WORKFLOW_BLOCK=workflow.BLOCK,
     )
     rendered = workflow.render(TEMPLATE, values)
@@ -133,9 +132,7 @@ def initialize(args):
         (stage / f"bibliography/{slug}.bib").write_text(
             "% Project bibliography.\n", encoding="utf-8"
         )
-        workflow.install(
-            stage, metadata=dict(slug=slug, title=args.title, author=args.author)
-        )
+        workflow.install(stage)
         if args.repository:
             workflow.add(stage, "repository")
         if remote or args.manuscript:
@@ -204,7 +201,9 @@ def main():
     )
     parser.add_argument("--title", help="project title (required for initialization)")
     parser.add_argument(
-        "--author", help="project author or authors (required for initialization)"
+        "--author",
+        action="append",
+        help="project author (required for initialization); repeat for each author",
     )
     parser.add_argument("--desc", help="project description (defaults to the title)")
     parser.add_argument(

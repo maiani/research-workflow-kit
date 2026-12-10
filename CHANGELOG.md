@@ -5,6 +5,46 @@ paper, dataset, or public-code release created from the template.
 
 ## Unreleased
 
+### Migration from 3.4
+
+Run `python .workflow/workflow.py update`, then:
+
+1. Move `title`, `slug`, and `author` from `workflow.json` into frontmatter at
+   the top of `project.md`, one entry per author:
+
+   ```yaml
+   ---
+   title: "Project title"
+   slug: "project-slug"
+   authors:
+     - "First Author"
+     - "Second Author"
+   stage: "writing"
+   ---
+   ```
+
+   Then drop the `## Authors` section of `project.md`.
+
+2. Delete `workflow.json`, which `status` flags while it remains.
+3. In the `AGENTS.md` block, replace the sentence naming `workflow.json` with:
+   "This project uses the shared research workflow pinned in `.workflow/`,
+   which records its version and update settings. Change it only with
+   `python .workflow/workflow.py`."
+4. Move any link to a scientific conventions note into AGENTS.md.
+
+An editable pilot needs only steps 1, 3, and 4. To drop its `workflow.json`
+too, delete it and `.workflow/` and adopt again with `--editable`.
+
+### Changes
+
+- `workflow.json` is retired. The title, slug, and authors live only in the
+  frontmatter of `project.md`, which `init` writes and `adopt` adds when given
+  them. `--author` repeats, and `pyproject.toml` lists each author. The kit's
+  state moves into `.workflow/installed.json`, replaced with the snapshot.
+- The frontmatter also records the project's `stage` and, as they arrive, its
+  `journal`, `arxiv`, `doi`, `code`, `archive`, and `funding`. The repository
+  skill derives `CITATION.cff` from it, and outreach checks it before treating
+  a result as public.
 - The research skill uses Open Knowledge Format v0.3 for durable notes in the
   private workspace. A question-based index appears when there is a finding
   worth revisiting.

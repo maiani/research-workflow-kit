@@ -1,7 +1,7 @@
 [project]
 name = "{{ PROJECT_SLUG }}"
 version = "0.1.0"
-authors = [{ name = "{{ AUTHOR }}" }]
+authors = [{{ AUTHOR_TABLES }}]
 requires-python = ">=3.12"
 # Add only dependencies used by this codebase. Lock them at release preparation.
 dependencies = []
