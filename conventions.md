@@ -27,6 +27,8 @@ that step. Reuse guidance already in the session.
   `.workflow/skills/research-repository/SKILL.md`
 - Manuscript and referee responses:
   `.workflow/skills/research-manuscript/SKILL.md`
+- Scientific talks, slide revisions, and backup material:
+  `.workflow/skills/research-slides/SKILL.md`
 - Journal and press-office material, personal social posts, and research blog
   posts: `.workflow/skills/research-outreach/SKILL.md`
 - Pre-submission editorial audit and follow-up checks:
@@ -79,8 +81,10 @@ evidence links current in `project.md`.
 ## Create structure when needed
 
 Use `python .workflow/workflow.py add manuscript`, `add repository`,
-`add response`, or `add outreach` when that work starts. Create slides only for
-a requested talk or slide deliverable.
+`add response`, or `add outreach` when that work starts. For a requested talk,
+use the existing deck or run `add slides --edition <date-venue>` to start a
+Beamer deck in the private root repository. Keep one deck per occasion under
+`slides/` with a shared `slides/DESIGN.md`.
 
 ## Workflow updates
 

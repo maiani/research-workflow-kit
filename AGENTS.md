@@ -9,7 +9,7 @@ shared rules and names the task skills.
 `research_workflow.py install` registers two skills centrally: `research-setup`,
 and `manuscript-preflight`, which also works outside workflow projects. Projects
 reach `research-work`, `research-repository`, `research-manuscript`,
-`research-outreach`, and `manuscript-preflight` through their pinned
+`research-outreach`, `research-slides`, and `manuscript-preflight` through their pinned
 `.workflow/` snapshot: the AGENTS.md block points only to `conventions.md`, so
 skills can be renamed in a release without editing project files. Keep project
 snapshots independent of the development checkout unless editable mode was

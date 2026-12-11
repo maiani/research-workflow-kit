@@ -2,7 +2,7 @@
 
 Portable skills and project conventions for the full lifecycle of AI-assisted scientific research, from the first question and exploratory calculations through collaboration, manuscript submission and revision, code release, and outreach. Each project owns its scientific choices, evidence, manuscript, environments, and local instructions.
 
-![Project index. The sidebar shows research-setup, workflow conventions, and the project record. Four rows pair each task with its folder and agent skills. Private investigations use research-work in workspace/. Shared code uses research-repository in repository/. The paper and referee replies use research-manuscript and manuscript-preflight in manuscript/. Press and blog drafts use research-outreach in outreach/.](docs/project-index.svg)
+![Project index. The sidebar shows research-setup, workflow conventions, and the project record. Five rows pair each task with its folder and agent skills. Private investigations use research-work in workspace/. Shared code uses research-repository in repository/. The paper and referee replies use research-manuscript and manuscript-preflight in manuscript/. Talks use research-slides in slides/. Press and blog drafts use research-outreach in outreach/.](docs/project-index.svg)
 
 Install the kit once, then start a project or adopt it in an existing one.
 Each project keeps its own version of the skills. Your agent follows the skill
@@ -83,10 +83,15 @@ python .workflow/workflow.py add manuscript   # independent Git repository
 python .workflow/workflow.py add repository   # independent Git repository
 python .workflow/workflow.py add response     # referee response template
 python .workflow/workflow.py add outreach     # project-root outreach/README.md
+python .workflow/workflow.py add slides --edition 2027-03-12-seminar
 ```
 
 Response requires a manuscript repository. Outreach can start at any time and
-belongs to the private root repository. Both commands preserve existing files.
+belongs to the private root repository. Talks can also start independently.
+Use an existing deck in its own format, or start a Beamer deck for a specific
+occasion in `slides/<edition>/`. Omit `--edition` to start in `slides/draft/`.
+Each edition has an audience brief and a source map. Keep its presented export
+beside its editable source. The decks share a project-owned `slides/DESIGN.md`.
 
 ## Adopt an existing project
 
@@ -121,6 +126,7 @@ skills/
   research-work/        research, calculations, code, and figures
   research-repository/  promotion, shared code, collaboration, and codebase releases
   research-manuscript/  manuscript and referee responses
+  research-slides/      scientific talks, slide revisions, and backup material
   research-outreach/    press packages, personal social posts, and blog posts
   manuscript-preflight/ pre-submission audits (installed globally; works anywhere)
 conventions.md          shared rules and routing to the skills

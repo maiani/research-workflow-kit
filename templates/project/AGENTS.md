@@ -11,6 +11,7 @@
 | `workspace/` | Exploration: derivations, code, notes, scratch experiments | root | Private; never shared |
 | `bibliography/` | `{{ PROJECT_SLUG }}.bib`, a superset of the manuscript's references | root | Private |
 | `outreach/` | Optional press packages, personal posts, blog drafts, and shared visuals | root | Private |
+| `slides/` | Optional research talk, brief, and sources for its claims | root | Private |
 | `repository/` | Promoted, reproducible code and accompanying material | nested `{{ PROJECT_SLUG }}-repository` | Collaborators; public on release |
 | `manuscript/` | Authoritative manuscript source; an `overleaf` remote is authoritative | nested `{{ PROJECT_SLUG }}-manuscript` | Co-authors; public on submission |
 

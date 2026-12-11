@@ -37,6 +37,10 @@ too, delete it and `.workflow/` and adopt again with `--editable`.
 
 ### Changes
 
+- Added the `research-slides` skill for scientific talks and an optional
+  `add slides` command for a Beamer starter, talk brief, slide source map,
+  and project-owned `slides/DESIGN.md`. The `--edition` option creates a
+  separate deck for each occasion.
 - `workflow.json` is retired. The title, slug, and authors live only in the
   frontmatter of `project.md`, which `init` writes and `adopt` adds when given
   them. `--author` repeats, and `pyproject.toml` lists each author. The kit's

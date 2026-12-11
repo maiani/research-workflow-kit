@@ -229,6 +229,50 @@ class WorkflowTests(unittest.TestCase):
             self.assertFalse(self.git(self.project / name, "ls-files"))
         self.run_cli("add", "manuscript", ok=False)
 
+    def test_slides_from_adopted_snapshot(self):
+        self.git(self.project, "init", "-b", "main")
+        self.run_cli("adopt")
+        snapshot = self.project / ".workflow"
+        manager = snapshot / "tools/workflow.py"
+        slides = self.project / "slides"
+        self.assertFalse(slides.exists())
+        slides.mkdir()
+        existing = slides / "seminar.pptx"
+        existing.write_bytes(b"existing deck")
+        self.run_cli("add", "slides", "--edition", "../elsewhere", script=manager, ok=False)
+        self.assertEqual(list(slides.iterdir()), [existing])
+
+        self.run_cli("add", "slides", script=manager)
+        draft = slides / "draft"
+        self.assertTrue((draft / "talk.tex").is_file())
+        self.assertTrue((draft / "README.md").is_file())
+        self.assertTrue((slides / "DESIGN.md").is_file())
+        self.assertTrue((snapshot / "skills/research-slides/SKILL.md").is_file())
+        self.assertEqual(
+            self.git(draft, "rev-parse", "--show-toplevel"), str(self.project)
+        )
+        self.assertEqual(
+            self.git(draft, "check-ignore", "build/talk.pdf"), "build/talk.pdf"
+        )
+
+        first = slides / "2027-03-12-seminar"
+        draft.rename(first)
+        (first / "talk.tex").write_text("First venue's source")
+        (first / "presented.pdf").write_bytes(b"First venue's exact export")
+        (slides / "DESIGN.md").write_text("Our design guide")
+        self.run_cli("add", "slides", "--edition", first.name, script=manager, ok=False)
+        self.run_cli("add", "slides", "--edition", "summer-school", script=manager)
+        self.assertTrue((slides / "summer-school/talk.tex").is_file())
+        self.assertFalse((slides / "summer-school/presented.pdf").exists())
+        self.assertEqual((slides / "DESIGN.md").read_text(), "Our design guide")
+        self.assertEqual((first / "talk.tex").read_text(), "First venue's source")
+        self.assertEqual((first / "presented.pdf").read_bytes(), b"First venue's exact export")
+        self.assertEqual(existing.read_bytes(), b"existing deck")
+        self.assertEqual(
+            self.git(first, "ls-files", "--others", "--exclude-standard", "presented.pdf"),
+            "presented.pdf",
+        )
+
     def test_adoption_preserves_local_files_and_foreign_skills(self):
         (self.project / "AGENTS.md").write_text("# Local model\nOnly two models.\n")
         (self.project / "project.md").write_text("Scientific evidence")

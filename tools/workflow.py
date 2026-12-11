@@ -513,17 +513,37 @@ def update(root, to=None, unpin=False, source=None, dry_run=False):
         )
 
 
-def add(root, component):
+def install_slide_edition(stage, slides, edition):
+    """Keep the shared design and install a complete, separately editable talk."""
+    if slides.is_symlink():
+        raise ValueError(f"Use the existing talk location at {slides.resolve()}.")
+    slides.mkdir(exist_ok=True)
+    destination = slides / edition
+    if destination.exists() or destination.is_symlink():
+        raise ValueError(f"{destination} already exists; choose a new edition name.")
+    guide = slides / "DESIGN.md"
+    try:
+        with guide.open("x", encoding="utf-8") as file:
+            file.write((stage / "DESIGN.md").read_text(encoding="utf-8"))
+    except FileExistsError:
+        if not guide.is_file():
+            raise ValueError(f"Expected a design guide at {guide}.")
+    (stage / "draft").rename(destination)
+    return destination
+
+
+def add(root, component, edition=None):
     """Render a component from project.md's frontmatter and this kit's templates.
 
-    A new manuscript or shared repository requires a fresh directory. Response
-    and outreach files can join existing folders if their paths are free.
+    A new manuscript, shared repository, or slide edition needs a fresh directory.
+    Response and outreach files can join existing folders if their paths are free.
     """
     slug, title, authors = identity(root)
     destinations = {
         "manuscript": "manuscript",
         "repository": "repository",
         "outreach": "outreach",
+        "slides": "slides",
         "response": "manuscript/submission",
     }
     destination = root / destinations[component]
@@ -533,30 +553,39 @@ def add(root, component):
             destination = legacy
     if component == "response" and not (root / "manuscript/.git").exists():
         raise ValueError("Set up the authoritative manuscript repository first.")
+    if edition is not None and (
+        component != "slides" or not re.fullmatch(r"[a-z0-9]+(?:-[a-z0-9]+)*", edition)
+    ):
+        raise ValueError("--edition takes a lowercase, hyphen-separated name for slides.")
     if component in {"manuscript", "repository"} and destination.exists():
         raise ValueError(
             f"{destination} already exists; preserve it rather than creating a new repository."
         )
     day = datetime.now(timezone.utc).date().isoformat()
     values = template_values(slug, title, authors, title, day)
-    with tempfile.TemporaryDirectory(prefix="research-component-") as temporary:
+    with tempfile.TemporaryDirectory(
+        prefix="research-component-", dir=root if component == "slides" else None
+    ) as temporary:
         stage = Path(temporary) / component
         shutil.copytree(PACKAGE / "templates" / component, stage)
         for relative, text in render(PACKAGE / "templates" / component, values).items():
             (stage / relative).write_text(text, encoding="utf-8")
         if component in {"manuscript", "repository"}:
             git(stage, "init", "-b", "main")
-        # Optional files may join an existing folder, but never replace a file.
-        clashes = [
-            str(path.relative_to(stage))
-            for path in stage.rglob("*")
-            if path.is_file() and (destination / path.relative_to(stage)).exists()
-        ]
-        if clashes:
-            raise ValueError(
-                f"{destination} already has {', '.join(clashes)}; compare the template manually."
-            )
-        shutil.copytree(stage, destination, dirs_exist_ok=True)
+        if component == "slides":
+            destination = install_slide_edition(stage, destination, edition or "draft")
+        else:
+            # Optional files may join an existing folder, but never replace a file.
+            clashes = [
+                str(path.relative_to(stage))
+                for path in stage.rglob("*")
+                if path.is_file() and (destination / path.relative_to(stage)).exists()
+            ]
+            if clashes:
+                raise ValueError(
+                    f"{destination} already has {', '.join(clashes)}; compare the template manually."
+                )
+            shutil.copytree(stage, destination, dirs_exist_ok=True)
     if component in {"manuscript", "repository"}:
         ignore = root / ".gitignore"
         text = ignore.read_text() if ignore.exists() else ""
@@ -622,7 +651,10 @@ def main():
         "add", help="Create an optional component only when needed"
     )
     create.add_argument(
-        "component", choices=["manuscript", "repository", "outreach", "response"]
+        "component", choices=["manuscript", "repository", "outreach", "response", "slides"]
+    )
+    create.add_argument(
+        "--edition", help="slides only: occasion directory, e.g. 2027-03-12-seminar (default: draft)"
     )
     internal = commands.add_parser("_install", help=argparse.SUPPRESS)
     internal.add_argument("target", type=Path)
@@ -661,7 +693,7 @@ def main():
         elif args.command == "update":
             update(root, args.to, args.unpin, args.source, args.dry_run)
         elif args.command == "add":
-            add(root, args.component)
+            add(root, args.component, args.edition)
     except (ValueError, OSError, subprocess.SubprocessError) as error:
         parser.exit(1, f"ERROR: {error}\n")
 

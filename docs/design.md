@@ -28,6 +28,7 @@ own layout, repositories, and build tools.
 ├── manuscript/                optional · authoritative paper and submission sources, own Git history
 ├── outreach/                  optional · private drafts and artwork for communicating results
 ├── repository/                optional · reproducible code and results for collaborators, own Git history
+├── slides/                    optional · shared design and a deck per occasion in the private root
 ├── workspace/                 private investigations, inputs, and outputs
 ├── .gitignore                 private root's Git exclusions
 ├── AGENTS.md                  local instructions and workflow overrides
@@ -96,6 +97,16 @@ else needs to run it. A referee response belongs beside the submission in
 `manuscript/submission/`. Outreach drafts live by default in the private root,
 where a press image or animation can serve several audiences.
 
+A talk can start before there is a paper. Its source map links slide claims
+to the relevant calculations, figures, or papers. A speaker can reuse a
+manuscript panel and add a talk-specific diagram to explain the mechanism.
+`slides/DESIGN.md` pairs machine-readable style tokens with guidance for
+presenting scientific evidence. The project can adapt both using the
+[DESIGN.md format](https://github.com/google-labs-code/design.md/blob/main/docs/spec.md).
+Each venue edition keeps its own audience brief, editable
+source, and the exact presentation shown, so preparing the next seminar
+preserves the record of an earlier one.
+
 ## How the skills divide the work
 
 A skill is a set of instructions for a specific task. Several skills may apply
@@ -108,6 +119,7 @@ two tasks touch the same file.
 | [research-work](../skills/research-work/SKILL.md) | Investigating a question in the private workspace or shared code | Connects calculations, literature, and figures to explicit assumptions and checks such as a known limit or convergence test. |
 | [research-repository](../skills/research-repository/SKILL.md) | Promoting a result, integrating collaborators' changes, or preparing a code release | Makes an approved result reproducible from shared inputs and ties a release to the paper it accompanies. |
 | [research-manuscript](../skills/research-manuscript/SKILL.md) | Drafting the paper, revising it with co-authors, or answering referees | Connects substantive claims and responses to verified evidence and edits the authoritative manuscript. |
+| [research-slides](../skills/research-slides/SKILL.md) | Preparing or revising a scientific talk | Shapes the explanation for the audience, traces slide claims to evidence, and checks the rendered talk in speaking order. |
 | [manuscript-preflight](../skills/manuscript-preflight/SKILL.md) | Auditing a manuscript before submission or rechecking corrections | Reviews the source, rendered paper, references, notation, and submission files. It can also audit a standalone LaTeX manuscript. |
 | [research-outreach](../skills/research-outreach/SKILL.md) | Preparing press material, a personal post, or a research blog article | Adapts the result and visuals to the audience while preserving distinctions such as what was predicted and what was measured. |
 

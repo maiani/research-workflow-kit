@@ -1,6 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="960" height="408" viewBox="0 0 960 408" fill="none" role="img" aria-labelledby="title desc">
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="493" viewBox="0 0 960 493" fill="none" role="img" aria-labelledby="title desc">
   <title id="title">A project index with a vertical workflow</title>
-  <desc id="desc">The research-setup skill starts or adopts a project. Its task skills guide investigation in the private workspace, sharing reproducible code, writing and checking the manuscript, and drafting outreach. The project summary, journal, and bibliography travel with the work.</desc>
+  <desc id="desc">The research-setup skill starts or adopts a project. Its task skills guide investigation in the private workspace, sharing reproducible code, writing and checking the manuscript, preparing talks, and drafting outreach. The project summary, journal, and bibliography travel with the work.</desc>
   <style>
     text { fill: #233d3a; font-family: system-ui, sans-serif; font-size: 15px; }
     .head { font-family: Georgia, serif; font-size: 24px; }
@@ -16,8 +16,8 @@
     .rule { stroke: #b7c8c0; }
     .route { stroke: #196658; stroke-width: 1.6; }
     </style>
-  <rect x="1" y="1" width="958" height="406" rx="10" fill="#fbfcf9" stroke="#cdd7d2"/>
-  <path d="M11 2h234v404H11q-9 0-9-9V11q0-9 9-9z" fill="#e7efea"/>
+  <rect x="1" y="1" width="958" height="491" rx="10" fill="#fbfcf9" stroke="#cdd7d2"/>
+  <path d="M11 2h234v489H11q-9 0-9-9V11q0-9 9-9z" fill="#e7efea"/>
   <path d="M11 2h234v94H2V11q0-9 9-9z" fill="#28594f"/>
   <text x="24" y="43" class="head setup-title">Start or adopt</text>
   <text x="24" y="71" class="skill setup-skill">research-setup</text>
@@ -69,13 +69,25 @@
   <text x="747" y="295" class="skill">manuscript-preflight</text>
   <path d="M353 309h582" class="rule"/>
   <path d="M305 299v24m-4-5 4 5 4-5" class="route"/>
-  <g transform="translate(283 334) scale(0.56)"><path d="M9 10h69v39H54L44 59V49H9z" fill="#e1ebe4" class="ink" />
+  <g transform="translate(283 334) scale(0.56)">
+    <path d="M0 0h78v46H0z" fill="#fafaf5" class="ink"/>
+    <path class="ink" d="M39 46v8m-11 8 11-8 11 8"/>
+    <path class="teal" d="M10 32c14 0 16-21 26-21s13 21 31 21"/>
+  </g>
+  <text x="353" y="352" class="head">Give a talk</text>
+  <text x="353" y="374" class="small">Show how the result follows.</text>
+  <text x="560" y="352" class="code">slides/</text>
+  <text x="560" y="374" class="small">Deck, brief, and source map</text>
+  <text x="747" y="357" class="skill">research-slides</text>
+  <path d="M353 394h582" class="rule"/>
+  <path d="M305 384v24m-4-5 4 5 4-5" class="route"/>
+  <g transform="translate(283 419) scale(0.56)"><path d="M9 10h69v39H54L44 59V49H9z" fill="#e1ebe4" class="ink" />
     <path d="M0 0h69v39H26L14 51V39H0z" fill="#fafaf5" class="ink" />
     <path class="teal" d="M10 27c12 0 14-17 23-17s10 17 26 17" />
   </g>
-  <text x="353" y="352" class="head">Reach readers</text>
-  <text x="353" y="374" class="small">Explain the finding.</text>
-  <text x="560" y="352" class="code">outreach/</text>
-  <text x="560" y="374" class="small">Press and blog drafts</text>
-  <text x="747" y="357" class="skill">research-outreach</text>
+  <text x="353" y="437" class="head">Reach readers</text>
+  <text x="353" y="459" class="small">Explain the finding.</text>
+  <text x="560" y="437" class="code">outreach/</text>
+  <text x="560" y="459" class="small">Press and blog drafts</text>
+  <text x="747" y="442" class="skill">research-outreach</text>
 </svg>
