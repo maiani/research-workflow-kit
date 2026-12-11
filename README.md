@@ -1,20 +1,13 @@
 # Research Workflow Kit
 
-Portable skills and project conventions for the full lifecycle of AI-assisted
-scientific research, from the first question and exploratory calculations
-through collaboration, manuscript submission and revision, code release, and
-outreach. Each project owns its scientific choices, evidence, manuscript,
-environments, and local instructions.
+Portable skills and project conventions for the full lifecycle of AI-assisted scientific research, from the first question and exploratory calculations through collaboration, manuscript submission and revision, code release, and outreach. Each project owns its scientific choices, evidence, manuscript, environments, and local instructions.
 
-Install the kit once on your computer, then adopt it only in the projects where
-it is useful. The central checkout supplies the `research-setup` skill, and
-`manuscript-preflight` for pre-submission audits of any LaTeX manuscript; each
-project keeps its own pinned copy of the method, so it stays independent of the
-central checkout once initialized or adopted.
+![Project index. The sidebar shows research-setup, workflow conventions, and the project record. Four rows pair each task with its folder and agent skills. Private investigations use research-work in workspace/. Shared code uses research-repository in repository/. The paper and referee replies use research-manuscript and manuscript-preflight in manuscript/. Press and blog drafts use research-outreach in outreach/.](docs/project-index.svg)
 
-For the layout of a research project, the role of each skill, and the reasons
-for keeping exploration, shared code, and the manuscript in separate Git
-histories, see the [design guide](docs/design.md).
+Install the kit once, then start a project or adopt it in an existing one.
+Each project keeps its own version of the skills. Your agent follows the skill
+for the task at hand, so a referee’s question can take you back to a calculation
+and then into the response letter. [How the workflow fits together](docs/design.md)
 
 ## Install once with your agent
 
@@ -38,7 +31,9 @@ git clone https://github.com/maiani/research-workflow-kit.git \
 python "$HOME/.local/share/research-workflow/research_workflow.py" install
 ```
 
-The default skill directory is `~/.agents/skills/`. Use
+The installer registers `research-setup` and `manuscript-preflight`. The latter
+can audit any LaTeX manuscript before submission. The default skill directory
+is `~/.agents/skills/`. Use
 `python research_workflow.py install --skills-dir PATH` for a different agent's
 configured skill directory; for Claude Code, that is
 `--skills-dir ~/.claude/skills`. The installer links both skills to this

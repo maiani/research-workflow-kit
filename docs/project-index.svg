@@ -1,0 +1,81 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="408" viewBox="0 0 960 408" fill="none" role="img" aria-labelledby="title desc">
+  <title id="title">A project index with a vertical workflow</title>
+  <desc id="desc">The research-setup skill starts or adopts a project. Its task skills guide investigation in the private workspace, sharing reproducible code, writing and checking the manuscript, and drafting outreach. The project summary, journal, and bibliography travel with the work.</desc>
+  <style>
+    text { fill: #233d3a; font-family: system-ui, sans-serif; font-size: 15px; }
+    .head { font-family: Georgia, serif; font-size: 24px; }
+    .small { font-size: 14px; }
+    .label { font-weight: 600; }
+    .code, .skill { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 15px; }
+    .skill { fill: #196658; }
+    .setup-title { fill: #fffdf6; }
+    .setup-skill { fill: #d3eee2; }
+    path { stroke-linecap: round; stroke-linejoin: round; }
+    .ink { stroke: #233d3a; stroke-width: 1.8; }
+    .teal { stroke: #196658; stroke-width: 2.4; }
+    .rule { stroke: #b7c8c0; }
+    .route { stroke: #196658; stroke-width: 1.6; }
+    </style>
+  <rect x="1" y="1" width="958" height="406" rx="10" fill="#fbfcf9" stroke="#cdd7d2"/>
+  <path d="M11 2h234v404H11q-9 0-9-9V11q0-9 9-9z" fill="#e7efea"/>
+  <path d="M11 2h234v94H2V11q0-9 9-9z" fill="#28594f"/>
+  <text x="24" y="43" class="head setup-title">Start or adopt</text>
+  <text x="24" y="71" class="skill setup-skill">research-setup</text>
+  <text x="24" y="125" class="label">Skills and conventions</text>
+  <text x="24" y="150" class="code">.workflow/</text>
+  <text x="24" y="207" class="label">Project record</text>
+  <text x="24" y="238" class="code">project.md</text>
+  <text x="24" y="258" class="small">Objective</text>
+  <text x="24" y="292" class="code">journal/</text>
+  <text x="24" y="312" class="small">Decisions</text>
+  <text x="24" y="346" class="code">bibliography/</text>
+  <text x="24" y="366" class="small">Sources</text>
+  <text x="284" y="39" class="label">Workflow</text>
+  <text x="560" y="39" class="label">Project folder</text>
+  <text x="747" y="39" class="label">Agent skills</text>
+  <path d="M269 55h666" class="rule"/>
+  <g transform="translate(278 79) scale(0.56)"><path class="ink" d="M0 0v58h95" />
+    <path class="rule" d="M4 47C28 46 27 16 42 17s16 31 48 31 M4 49C30 51 35 6 50 9s12 39 40 39" />
+    <path class="teal" d="M4 49C27 49 34 14 46 14s14 35 44 34" />
+  </g>
+  <text x="353" y="97" class="head">Investigate</text>
+  <text x="353" y="119" class="small">Test an idea in private.</text>
+  <text x="560" y="97" class="code">workspace/</text>
+  <text x="560" y="119" class="small">Inputs, runs, and checks</text>
+  <text x="747" y="102" class="skill">research-work</text>
+  <path d="M353 139h582" class="rule"/>
+  <path d="M305 127v24m-4-5 4 5 4-5" class="route"/>
+  <g transform="translate(278 164) scale(0.56)"><path d="M1 53V4h29l8 7h52v42z" fill="#e1ebe4" class="ink" />
+    <path d="M0 53l7-33h88l-7 33z" fill="#fafaf5" class="ink" />
+    <path class="teal" d="M40 29l-8 7 8 7m17-14 8 7-8 7m-6-17-6 20" />
+  </g>
+  <text x="353" y="182" class="head">Share the code</text>
+  <text x="353" y="204" class="small">Let collaborators rerun it.</text>
+  <text x="560" y="182" class="code">repository/</text>
+  <text x="560" y="204" class="small">Shared code and results</text>
+  <text x="747" y="187" class="skill">research-repository</text>
+  <path d="M353 224h582" class="rule"/>
+  <path d="M305 209v24m-4-5 4 5 4-5" class="route"/>
+  <g transform="translate(285 249) scale(0.56)"><path d="M6 6h66v63H6z" fill="#e1ebe4" class="ink" />
+    <path d="M0 0h66v63H0z" fill="#fafaf5" class="ink" />
+    <path class="ink" d="M10 10h43m-43 7h30m-30 36h45" />
+    <path class="teal" d="M10 44c13 0 14-18 22-18s9 18 23 18" />
+  </g>
+  <text x="353" y="267" class="head">Write and revise</text>
+  <text x="353" y="289" class="small">Trace claims to evidence.</text>
+  <text x="560" y="267" class="code">manuscript/</text>
+  <text x="560" y="289" class="small">Paper and referee replies</text>
+  <text x="747" y="272" class="skill">research-manuscript</text>
+  <text x="747" y="295" class="skill">manuscript-preflight</text>
+  <path d="M353 309h582" class="rule"/>
+  <path d="M305 299v24m-4-5 4 5 4-5" class="route"/>
+  <g transform="translate(283 334) scale(0.56)"><path d="M9 10h69v39H54L44 59V49H9z" fill="#e1ebe4" class="ink" />
+    <path d="M0 0h69v39H26L14 51V39H0z" fill="#fafaf5" class="ink" />
+    <path class="teal" d="M10 27c12 0 14-17 23-17s10 17 26 17" />
+  </g>
+  <text x="353" y="352" class="head">Reach readers</text>
+  <text x="353" y="374" class="small">Explain the finding.</text>
+  <text x="560" y="352" class="code">outreach/</text>
+  <text x="560" y="374" class="small">Press and blog drafts</text>
+  <text x="747" y="357" class="skill">research-outreach</text>
+</svg>
