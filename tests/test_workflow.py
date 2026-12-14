@@ -239,7 +239,9 @@ class WorkflowTests(unittest.TestCase):
         slides.mkdir()
         existing = slides / "seminar.pptx"
         existing.write_bytes(b"existing deck")
-        self.run_cli("add", "slides", "--edition", "../elsewhere", script=manager, ok=False)
+        self.run_cli(
+            "add", "slides", "--edition", "../elsewhere", script=manager, ok=False
+        )
         self.assertEqual(list(slides.iterdir()), [existing])
 
         self.run_cli("add", "slides", script=manager)
@@ -266,10 +268,14 @@ class WorkflowTests(unittest.TestCase):
         self.assertFalse((slides / "summer-school/presented.pdf").exists())
         self.assertEqual((slides / "DESIGN.md").read_text(), "Our design guide")
         self.assertEqual((first / "talk.tex").read_text(), "First venue's source")
-        self.assertEqual((first / "presented.pdf").read_bytes(), b"First venue's exact export")
+        self.assertEqual(
+            (first / "presented.pdf").read_bytes(), b"First venue's exact export"
+        )
         self.assertEqual(existing.read_bytes(), b"existing deck")
         self.assertEqual(
-            self.git(first, "ls-files", "--others", "--exclude-standard", "presented.pdf"),
+            self.git(
+                first, "ls-files", "--others", "--exclude-standard", "presented.pdf"
+            ),
             "presented.pdf",
         )
 
@@ -424,6 +430,23 @@ class WorkflowTests(unittest.TestCase):
         self.assertIn("already has frontmatter", result.stdout)
         self.assertEqual((self.project / "project.md").read_text(), own)
 
+    def test_invalid_component_metadata_leaves_existing_project_intact(self):
+        self.run_cli("adopt")
+        summary = self.project / "project.md"
+        summary.write_text(
+            "---\ntitle: Study\nslug: Sam's study\nauthors: [Ada]\n---\n"
+        )
+        for component in ("manuscript", "repository"):
+            self.assertIn("slug", self.run_cli("add", component, ok=False).stderr)
+            self.assertFalse((self.project / component).exists())
+        for authors in ("\n  - name: Ada", " [{name: Ada}]", " [Ada, Bob"):
+            text = f"---\ntitle: Study\nauthors:{authors}\n---\n"
+            summary.write_text(text)
+            self.assertIn("authors", self.run_cli("add", "repository", ok=False).stderr)
+            self.assertFalse((self.project / "repository").exists())
+            self.assertEqual(summary.read_text(), text)
+        self.run_cli("add", "slides")
+
     @unittest.skipUnless(has_revision("v3.4.0"), "needs the v3.4.0 release tag")
     def test_update_from_3_4_retires_workflow_json(self):
         # The next release is this working tree, committed on top of the real history.
@@ -444,6 +467,11 @@ class WorkflowTests(unittest.TestCase):
         legacy = json.loads((self.project / "workflow.json").read_text())
         self.assertEqual(legacy["version"], "v3.4.0")
         old = self.project / ".workflow/tools/workflow.py"
+        # A plain update must leave the pin and the old metadata in use.
+        self.run_cli("update", script=old)
+        self.assertEqual(
+            json.loads((self.project / "workflow.json").read_text()), legacy
+        )
         self.assertIn("Workflow v3.4.0", self.run_cli("status", script=old).stdout)
         self.assertIn("Workflow v3.4.0", self.run_cli("status").stdout)
         # The 3.4 manager runs the new installer, then relabels workflow.json.

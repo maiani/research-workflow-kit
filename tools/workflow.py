@@ -107,31 +107,44 @@ def scalar(text):
     return re.split(r"\s#", text, maxsplit=1)[0].strip()
 
 
-def read_frontmatter(path):
+def read_frontmatter(path, *, check_authors=False):
     """Read the top-level strings and string lists of a Markdown file's frontmatter.
 
     The kit needs no packages, so this reads only the YAML it writes and its
     usual hand-written forms: plain or quoted strings, and block or flow lists.
-    Nested values are skipped.
+    Repository creation checks for unsupported author mappings before the
+    reader can mistake a mapping like "name: Ada" for a person's name.
     """
     lines = path.read_text(encoding="utf-8").splitlines() if path.is_file() else []
     if not lines or lines[0].rstrip() != "---":
         return {}
+
+    def read_value(key, text):
+        if (
+            check_authors
+            and key == "authors"
+            and re.match(r"\s*(?:[\[{]|[\w-]+:(?:\s|$))", text)
+        ):
+            raise ValueError("List authors in project.md as strings, one per name.")
+        return scalar(text)
+
     data, key = {}, None
     for line in lines[1:]:
         if line.rstrip() in {"---", "..."}:
             return data
         if (item := re.match(r"\s*- (.*)", line)) and isinstance(data.get(key), list):
-            data[key].append(scalar(item[1]))
+            data[key].append(read_value(key, item[1]))
         elif entry := re.match(r"([A-Za-z_][\w-]*):(?:\s+(.*))?$", line):
             key, value = entry[1], (entry[2] or "").strip()
             if not value or value.startswith("#"):
                 data[key] = []  # a block list follows, or nothing
             elif value.startswith("["):
+                if check_authors and key == "authors" and "]" not in value:
+                    raise ValueError("Close the authors list in project.md with ].")
                 inner = value[1 : value.rfind("]")]
-                data[key] = [scalar(part) for part in FLOW_ITEM.findall(inner)]
+                data[key] = [read_value(key, part) for part in FLOW_ITEM.findall(inner)]
             else:
-                data[key] = scalar(value)
+                data[key] = read_value(key, value)
     return {}  # no closing line: not frontmatter
 
 
@@ -149,9 +162,9 @@ def format_frontmatter(title, slug, authors, stage=""):
     return "\n".join(lines + ["---"])
 
 
-def identity(root):
+def identity(root, *, check_authors=False):
     """Return the slug, title, and authors that project.md's frontmatter records."""
-    meta = read_frontmatter(root / "project.md")
+    meta = read_frontmatter(root / "project.md", check_authors=check_authors)
     title, authors = meta.get("title"), meta.get("authors", [])
     authors = [authors] if isinstance(authors, str) else authors
     return (
@@ -344,8 +357,8 @@ def status(root):
     print(ownership_problem(root) or ".workflow/ matches the installed revision.")
     if (root / "workflow.json").exists() and "mode" in read_json(root / INSTALLED):
         print(
-            "workflow.json is no longer read: move its title, slug, and author into "
-            "the frontmatter of project.md, then delete it."
+            "workflow.json is no longer read. Check the frontmatter of project.md "
+            "and transfer any missing project details before deleting workflow.json."
         )
 
 
@@ -538,7 +551,11 @@ def add(root, component, edition=None):
     A new manuscript, shared repository, or slide edition needs a fresh directory.
     Response and outreach files can join existing folders if their paths are free.
     """
-    slug, title, authors = identity(root)
+    slug, title, authors = identity(root, check_authors=component == "repository")
+    if component in {"manuscript", "repository"} and not re.fullmatch(
+        r"[a-z0-9]+(?:-[a-z0-9]+)*", slug
+    ):
+        raise ValueError("Use a lowercase, hyphen-separated slug in project.md.")
     destinations = {
         "manuscript": "manuscript",
         "repository": "repository",
@@ -556,7 +573,9 @@ def add(root, component, edition=None):
     if edition is not None and (
         component != "slides" or not re.fullmatch(r"[a-z0-9]+(?:-[a-z0-9]+)*", edition)
     ):
-        raise ValueError("--edition takes a lowercase, hyphen-separated name for slides.")
+        raise ValueError(
+            "--edition takes a lowercase, hyphen-separated name for slides."
+        )
     if component in {"manuscript", "repository"} and destination.exists():
         raise ValueError(
             f"{destination} already exists; preserve it rather than creating a new repository."
@@ -651,10 +670,12 @@ def main():
         "add", help="Create an optional component only when needed"
     )
     create.add_argument(
-        "component", choices=["manuscript", "repository", "outreach", "response", "slides"]
+        "component",
+        choices=["manuscript", "repository", "outreach", "response", "slides"],
     )
     create.add_argument(
-        "--edition", help="slides only: occasion directory, e.g. 2027-03-12-seminar (default: draft)"
+        "--edition",
+        help="slides only: occasion directory, e.g. 2027-03-12-seminar (default: draft)",
     )
     internal = commands.add_parser("_install", help=argparse.SUPPRESS)
     internal.add_argument("target", type=Path)
