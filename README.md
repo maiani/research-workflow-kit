@@ -149,18 +149,21 @@ as `.workflow/workflow.py`.
 
 ## Updates
 
+For projects on 3.4, follow the [migration steps](CHANGELOG.md#migration-from-34)
+before removing `workflow.json`. A normal update keeps an existing pin.
+
 From a project root:
 
 ```sh
 python .workflow/workflow.py status
 python .workflow/workflow.py update --dry-run
 python .workflow/workflow.py update
-python .workflow/workflow.py update --to v3.0.0
+python .workflow/workflow.py update --to v3.5.0
 python .workflow/workflow.py update --unpin
 ```
 
 `.workflow/installed.json` records the installed `version`: a release tag such
-as `v3.0.0`, or the nearest tag plus commits for an unreleased revision. The
+as `v3.5.0`, or the nearest tag plus commits for an unreleased revision. The
 project's AGENTS.md points there rather than copying a number that updates would
 make stale.
 

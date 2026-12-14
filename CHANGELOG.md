@@ -3,14 +3,25 @@
 This file records changes to the research workflow itself, independently of any
 paper, dataset, or public-code release created from the template.
 
-## Unreleased
+## 3.5.0 — 2026-12-14
 
 ### Migration from 3.4
 
-Run `python .workflow/workflow.py update`, then:
+Check `python .workflow/workflow.py status` first. If you keep the 3.4 pin,
+skip this migration. For an editable pilot, see below.
 
-1. Move `title`, `slug`, and `author` from `workflow.json` into frontmatter at
-   the top of `project.md`, one entry per author:
+- To follow stable releases, run `python .workflow/workflow.py update` on an
+  unpinned snapshot or `python .workflow/workflow.py update --unpin` on a
+  pinned one.
+- To pin this release, run `python .workflow/workflow.py update --to v3.5.0`.
+
+Before changing project files, confirm that `status` reports the new release
+and says that `workflow.json` is no longer read.
+
+1. Merge missing details from `workflow.json` into the frontmatter of
+   `project.md`. Keep current project values if the old file contains
+   defaults from a rollback. Use a lowercase, hyphen-separated slug and one
+   string per author.
 
    ```yaml
    ---
@@ -23,7 +34,8 @@ Run `python .workflow/workflow.py update`, then:
    ---
    ```
 
-   Then drop the `## Authors` section of `project.md`.
+   Preserve any additional information before removing the old `## Authors`
+   section.
 
 2. Delete `workflow.json`, which `status` flags while it remains.
 3. In the `AGENTS.md` block, replace the sentence naming `workflow.json` with:
@@ -32,8 +44,10 @@ Run `python .workflow/workflow.py update`, then:
    `python .workflow/workflow.py`."
 4. Move any link to a scientific conventions note into AGENTS.md.
 
-An editable pilot needs only steps 1, 3, and 4. To drop its `workflow.json`
-too, delete it and `.workflow/` and adopt again with `--editable`.
+An editable pilot follows its checkout. Skip the update command and apply
+only steps 1, 3, and 4 once the checkout has changed. To retire its
+`workflow.json`, move that file and the old `.workflow/` aside and adopt
+again with `--editable`.
 
 ### Changes
 
@@ -52,14 +66,16 @@ too, delete it and `.workflow/` and adopt again with `--editable`.
 - The research skill uses Open Knowledge Format v0.3 for durable notes in the
   private workspace. A question-based index appears when there is a finding
   worth revisiting.
-- The repository skill describes an optional separate public repository:
-  `<slug>-repository` stays private with its full history, and each release is
-  published as one squashed, tagged commit to a public repository with a
-  descriptive name, through the remote `public`, using `git commit-tree` so no
-  private history or tag is pushed. Only the release tree then needs review.
-  The public repository's `main` holds the releases, and finished work may
-  reach the private `main`. The conventions name the extra repository and
-  allow that `main`.
+- The repository skill describes how to publish a single reviewed commit per
+  release to a separate public repository while keeping the working history
+  private. The example stops on a tag collision and pushes the public branch
+  and verified tag together.
+- Component creation checks slugs before writing manuscript or repository
+  files and rejects author mappings in place of names in repository metadata.
+- Manuscript preflight now checks for backup and review files relative to the
+  requested directory. A checkout named `paper-review` no longer causes the
+  checker to include backups.
+- The figure smoke test works with VecTeX 0.5 and 0.6.
 
 ## 3.4.0 — 2026-12-08
 
