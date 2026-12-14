@@ -1000,20 +1000,24 @@ def latexmk_roots(latexmkrc_files):
     return names
 
 
-def choose_roots(candidates, latexmk_names, findings):
+def choose_roots(candidates, latexmk_names, findings, dirs):
     """Split root candidates into active roots and skipped version siblings."""
     forced = {Path(n).name for n in latexmk_names}
     active, skipped, reasons = [], [], {}
     for p in candidates:
+        # A parent checkout named "paper-review" says nothing about the
+        # files inside the requested manuscript directory.
+        base = max((d for d in dirs if p.is_relative_to(d)), key=lambda d: len(d.parts))
+        parts = p.relative_to(base).parts
         if p.name in forced:
             active.append(p)
-        elif any(SIBLING_NAME.search(part) for part in p.parts):
+        elif any(SIBLING_NAME.search(part) for part in parts):
             skipped.append(p)
             reasons[p] = (
                 "a version sibling (old/backup/staging/arxiv/vN or "
                 "latexdiff *_diff naming)"
             )
-        elif any(AUX_ROOT_NAME.search(part) for part in p.parts):
+        elif any(AUX_ROOT_NAME.search(part) for part in parts):
             skipped.append(p)
             reasons[p] = (
                 "an auxiliary document (response letter, reviewer "
@@ -1125,7 +1129,7 @@ def main(argv=None):
                 continue
         if candidates:
             roots, skipped = choose_roots(
-                candidates, latexmk_roots(latexmkrc_files), findings
+                candidates, latexmk_roots(latexmkrc_files), findings, dirs
             )
         else:
             roots, skipped = [], []

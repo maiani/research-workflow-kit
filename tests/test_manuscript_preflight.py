@@ -41,6 +41,16 @@ class ManuscriptPreflightTests(unittest.TestCase):
         self.assertIn("nonexistent2024", errors)
         self.assertIn("sec:model", errors)
 
+    def test_checkout_name_does_not_select_backup_roots(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp) / "paper-review" / "manuscript"
+            (root / "old").mkdir(parents=True)
+            for name in ("main.tex", "main_backup.tex", "old/paper.tex"):
+                (root / name).write_text(MAIN)
+            _, report = self.run_checker(root)
+            self.assertEqual(report["roots"], [str(root / "main.tex")])
+            self.assertEqual(len(report["skipped_roots"]), 2)
+
     def test_explicit_build_log_directory(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
