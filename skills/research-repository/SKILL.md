@@ -95,15 +95,26 @@ uploading an archive.
 To keep the working history private, keep `<slug>-repository` private and
 publish each release as one squashed, tagged commit to a separate public
 repository with a descriptive name, added as the remote `public`. Never push a
-private branch, history, or tag there:
+private branch, history, or tag there. Verify the remote URL and review the
+release tree first. Run the entire block together after authorization. If a
+tag already exists, stop and inspect it before proceeding.
 
 ```sh
-git fetch public
-tree=$(git rev-parse "<release-ref>^{tree}")
-parent=$(git rev-parse --verify --quiet public/main)  # empty at first release
-commit=$(git commit-tree "$tree" ${parent:+-p "$parent"} -m "Release <version>")
-git tag -a "<version>" "$commit" -m "<version>: <manuscript version>"
-git push public "$commit:refs/heads/main" "refs/tags/<version>"
+(
+  set -eu
+  tree=$(git rev-parse --verify "<release-ref>^{tree}")
+  parent=$(git ls-remote --refs public refs/heads/main)
+  if [ -n "$parent" ]; then
+    git fetch --no-tags public refs/heads/main
+    parent=$(git rev-parse --verify "FETCH_HEAD^{commit}")
+  fi
+  commit=$(git commit-tree "$tree" ${parent:+-p "$parent"} -m "Release <version>")
+  git tag -a "<version>" "$commit" -m "<version>: <manuscript version>"
+  tag=$(git rev-parse --verify "refs/tags/<version>^{tag}")
+  test "$(git rev-parse --verify "$tag^{commit}")" = "$commit"
+  git push --atomic --no-follow-tags public \
+    "$commit:refs/heads/main" "$tag:refs/tags/<version>"
+)
 ```
 
 Review the release tree rather than the private history, and connect the
