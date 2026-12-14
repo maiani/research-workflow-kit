@@ -28,9 +28,7 @@ with matplotlib.rc_context(theme.rc()):
     panels = fig.grid(
         [["setup", "signal"]], margins=("8mm", "5mm", "12mm", "12mm"), gap="20mm"
     )
-    fragment = vectex.render(
-        r"$\Delta_{\rm ind}$", size_pt=9, cache_dir=out / ".vectex-cache"
-    )
+    fragment = vectex.render(r"$\Delta_{\rm ind}$", size_pt=9)
     canvas = svg.SVG(
         width=200,
         height=120,
