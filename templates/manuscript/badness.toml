@@ -1,6 +1,9 @@
 # Badness configuration for the manuscript.
 # https://badness.dev
 
+# Leave BibTeX formatting to Pynakes.
+extend-exclude = ["*.bib"]
+
 [format]
 # Semantic line breaks preserve authored breaks and add sentence boundaries.
 wrap = "semantic"
