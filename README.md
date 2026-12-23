@@ -2,7 +2,7 @@
 
 Portable skills and project conventions for the full lifecycle of AI-assisted scientific research, from the first question and exploratory calculations through collaboration, manuscript submission and revision, code release, and outreach. Each project owns its scientific choices, evidence, manuscript, environments, and local instructions.
 
-![Project index. The sidebar shows research-setup, workflow conventions, and the project record. Five rows pair each task with its folder and agent skills. Private investigations use research-work in workspace/. Shared code uses research-repository in repository/. The paper and referee replies use research-manuscript and manuscript-preflight in manuscript/. Talks use research-slides in slides/. Press and blog drafts use research-outreach in outreach/.](docs/project-index.svg)
+![Project index. The sidebar shows research-setup, workflow conventions, the project record, and the optional research-coordinate skill for delegating at any stage. Private work uses research-workspace, research-work and research-literature in workspace/. Shared code uses research-repository in repository/. The paper and referee replies use research-manuscript and manuscript-preflight in manuscript/. Talks use research-slides in slides/. Shared code, papers and talks also use research-figures. Press and blog drafts use research-outreach in outreach/.](docs/project-index.svg)
 
 Install the kit once, then start a project or adopt it in an existing one.
 Each project keeps its own version of the skills. Your agent follows the skill
@@ -60,6 +60,53 @@ The agent gathers only missing context and runs setup or adoption. In later
 sessions, ask for the research work normally: the project's AGENTS.md sends the
 agent to `.workflow/conventions.md`, which names the skill for each task.
 
+## Resume work in the private workspace
+
+The [research-workspace skill](skills/research-workspace/SKILL.md) helps
+recover prior work and organize its evidence. For a calculation or exploratory
+plot in a known location, the agent can go straight to `research-work`.
+Use [research-figures](skills/research-figures/SKILL.md) when preparing a
+figure for others and [research-literature](skills/research-literature/SKILL.md)
+when checking claims against sources or updating the bibliography.
+
+Give recurring work a stable home under `workspace/`. Keep the current
+version, evidence and next step in its `README.md` or an existing note. Add a
+link to `workspace/index.md` when the work is worth revisiting. A quick check
+can stay a single script.
+
+See [Organize private work by objective](docs/workspace.md) for a sample
+index, a worked README and how to use existing folders. Its
+[frontmatter reference](docs/workspace.md#frontmatter-reference) explains what
+belongs in each file.
+
+## Optional: work with several agents
+
+The kit is designed to work with a single agent, and that is the default. Skip
+this section if you prefer it that way. Agents set up roles, assignments or
+other agents only when you ask.
+
+To talk to a specialist, address the role in any conversation in the project.
+
+> @figures, work with me here on the main figure. Let's compare layouts
+> before editing anything.
+
+Continue in that conversation without repeating the name. The handle is
+ordinary text. “Be my figure specialist in this chat” works too.
+
+To split the work between agents, ask for it.
+
+> Coordinate the figure revision. Have the figure specialist prepare two
+> layouts and a reviewer check both. I want to talk directly to the designer.
+
+The [coordination skill](skills/research-coordinate/SKILL.md) uses the session
+controls your client offers. If you can't enter the specialist's conversation,
+it prepares a handoff for a separate chat, which can recover the work from the
+project files.
+
+[Work with specialists](docs/assignments.md) covers what sessions share,
+assignments that last across sessions, role profiles and an optional
+[agent roster](docs/assignments.md#keep-an-agent-roster).
+
 ## Start a project from the command line
 
 Create an empty project folder and run:
@@ -83,6 +130,7 @@ Nothing else is created in advance. When a task needs an optional component, run
 from the project root:
 
 ```sh
+python .workflow/workflow.py add team         # optional agent roster, team.md
 python .workflow/workflow.py add manuscript   # independent Git repository
 python .workflow/workflow.py add repository   # independent Git repository
 python .workflow/workflow.py add response     # referee response template
@@ -127,7 +175,11 @@ refuse while it has local changes. After an update, agents check
 ```text
 skills/
   research-setup/       start or adopt a project (installed globally)
-  research-work/        research, calculations, code, and figures
+  research-coordinate/  optional: specialist conversations, delegation, handoffs
+  research-workspace/   find, resume, and organize private work
+  research-work/        theory, calculations, code, and exploratory plots
+  research-literature/  literature searches, evidence, novelty, and bibliography
+  research-figures/     shared plots, paper figures, and presentation graphics
   research-repository/  promotion, shared code, collaboration, and codebase releases
   research-manuscript/  manuscript and referee responses
   research-slides/      scientific talks, slide revisions, and backup material

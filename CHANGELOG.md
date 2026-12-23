@@ -3,6 +3,36 @@
 This file records changes to the research workflow itself, independently of any
 paper, dataset, or public-code release created from the template.
 
+## Unreleased
+
+- Organize recurring private work by objective. Reuse a README or existing
+  note beside the evidence, and link it from `workspace/index.md` when worth
+  revisiting. Optional Active, Waiting and Completed headings track progress
+  independently of the note's review status. Existing paths stay in place.
+  Initialization leaves the workspace empty apart from `.gitkeep`.
+- The new `research-workspace` skill covers finding and resuming private work
+  and includes YAML examples for the index and notes. Projects receive it in
+  their workflow snapshot. Routine calculations still use `research-work`.
+- Record a completed note check in OKF's separate `verified` field, with `by`
+  and `at`, and set `status: stable`. Earlier guidance could be read as
+  `status: verified`, which OKF does not define. Correct such notes when you
+  next revise them. If the substance of a checked note changes, return it to
+  `draft` and remove its `verified` entries until it is checked again.
+- Use `research-figures` for plots shared with collaborators, paper and talk
+  figures, and requested FigWorks compositions. It replaces the figure guide
+  inside `research-work`. Quick exploratory plots keep their existing workflow.
+- Use `research-literature` for prior work, novelty, citation checks and
+  bibliography maintenance. It covers Pynakes and manual BibTeX workflows.
+- Working with several agents is optional. Agents work alone by default and use
+  the new `research-coordinate` skill only when the author addresses a role or
+  asks to delegate, assign or hand over work. It uses available session
+  controls or prepares a handoff from project files. During delegated work, the
+  coordinator alone updates the project records and commits the private root.
+- On request, handles beside workspace index links record which role is
+  responsible, `add team` creates a private `team.md` roster of agent roles, and
+  a private role profile can carry preferences between projects. None of these
+  needs an agent service or new project configuration.
+
 ## 3.5.0 — 2026-12-14
 
 ### Migration from 3.4

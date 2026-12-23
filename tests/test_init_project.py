@@ -251,13 +251,15 @@ class InitializationTests(unittest.TestCase):
             env=self.env,
             stdout=subprocess.PIPE,
         )
-        self.assertTrue(
-            (self.target / ".workflow/skills/research-work/figures.md").exists()
-        )
         self.assertFalse((self.target / "scripts").exists())
         # Every skill the conventions route to must ship in the project snapshot.
         conventions = (self.target / ".workflow/conventions.md").read_text()
         routed = re.findall(r"`\.workflow/(skills/[a-z-]+/SKILL\.md)`", conventions)
+        self.assertIn("skills/research-coordinate/SKILL.md", routed)
+        self.assertIn("skills/research-workspace/SKILL.md", routed)
+        self.assertIn("skills/research-work/SKILL.md", routed)
+        self.assertIn("skills/research-figures/SKILL.md", routed)
+        self.assertIn("skills/research-literature/SKILL.md", routed)
         self.assertIn("skills/research-repository/SKILL.md", routed)
         self.assertIn("skills/manuscript-preflight/SKILL.md", routed)
         preflight = self.target / ".workflow/skills/manuscript-preflight"

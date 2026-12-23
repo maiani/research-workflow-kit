@@ -557,6 +557,7 @@ def add(root, component, edition=None):
     ):
         raise ValueError("Use a lowercase, hyphen-separated slug in project.md.")
     destinations = {
+        "team": "team.md",
         "manuscript": "manuscript",
         "repository": "repository",
         "outreach": "outreach",
@@ -593,6 +594,15 @@ def add(root, component, edition=None):
             git(stage, "init", "-b", "main")
         if component == "slides":
             destination = install_slide_edition(stage, destination, edition or "draft")
+        elif component == "team":
+            roster = (stage / "team.md").read_text(encoding="utf-8")
+            try:
+                with destination.open("x", encoding="utf-8") as file:
+                    file.write(roster)
+            except FileExistsError:
+                raise ValueError(
+                    f"{destination} already exists; edit it rather than adding a new roster."
+                ) from None
         else:
             # Optional files may join an existing folder, but never replace a file.
             clashes = [
@@ -671,7 +681,7 @@ def main():
     )
     create.add_argument(
         "component",
-        choices=["manuscript", "repository", "outreach", "response", "slides"],
+        choices=["team", "manuscript", "repository", "outreach", "response", "slides"],
     )
     create.add_argument(
         "--edition",

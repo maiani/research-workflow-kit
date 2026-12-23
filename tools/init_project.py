@@ -60,6 +60,7 @@ def check_templates():
         raise ValueError("missing workflow launcher")
     for name in [
         "conventions.md",
+        "templates/team/team.md",
         "templates/manuscript/justfile",
         "templates/repository/pyproject.toml",
     ]:

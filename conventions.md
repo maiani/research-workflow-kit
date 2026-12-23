@@ -20,8 +20,15 @@ it.
 Choose the skill for the work requested. Read another when the task reaches
 that step. Reuse guidance already in the session.
 
-- Research calculations, notebook edits, code, and plots, including in
+- Finding earlier project work, organizing private files, or maintaining
+  notes and the index: `.workflow/skills/research-workspace/SKILL.md`
+- Calculations, code, notebooks and exploratory plots, including code in
   `repository/`: `.workflow/skills/research-work/SKILL.md`
+- Literature searches, novelty assessments, citation checks and bibliography
+  updates: `.workflow/skills/research-literature/SKILL.md`
+- Figures for collaborators (including shared notebook plots), manuscripts
+  or talks, and requested FigWorks compositions:
+  `.workflow/skills/research-figures/SKILL.md`
 - Promoting a result, organizing the shared repository, integrating
   collaborators' changes, or preparing a code release:
   `.workflow/skills/research-repository/SKILL.md`
@@ -34,6 +41,10 @@ that step. Reuse guidance already in the session.
 - Pre-submission editorial audit and follow-up checks:
   `.workflow/skills/manuscript-preflight/SKILL.md`
 
+Work as a single agent by default. Only when the author addresses a role such
+as `@figures` or asks for a team, assignments, a handoff or delegation, use
+`.workflow/skills/research-coordinate/SKILL.md`.
+
 Keep progress updates about the work itself. Routine skill selection and
 unrelated working-tree edits need no announcement. Flag overlapping edits
 when they affect what you can safely change.
@@ -41,15 +52,24 @@ when they affect what you can safely change.
 ## Session continuity
 
 Read `project.md` and the latest `journal/YYYY-MM-DD.md`. Consult older entries
-only for missing context. Start each day's file with a `## Previous session`
-summary of at most about eight lines. Re-read before appending. Preserve all
-previous entries and the opening summary.
+only for missing context. Look for an existing objective before creating a
+workspace folder. Use the workspace skill to recover context or record work
+worth revisiting. A one-off check in a known location needs only the task
+skill.
+
+Start each day's file with a `## Previous session` summary of at most about
+eight lines. Re-read before appending. Preserve all previous entries and the
+opening summary.
 
 Begin each entry with `Model: <ID> · Harness: <client version> · Session: <ID>`.
 Use `unknown` for missing values. Attribute the author's decisions and
 approvals. Record decisions, checks, blockers, and next action. Link to detailed
 evidence stored beside the work. Keep the objective, stage, next action, and
 evidence links current in `project.md`.
+
+For concurrent work, agree on who edits each shared file. Have one session
+integrate the project records and commit the private root after the journal
+entry. Keep the actual contributors, sessions and checks attributable.
 
 ## Boundaries and evidence
 

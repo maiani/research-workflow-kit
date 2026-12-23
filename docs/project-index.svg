@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="960" height="493" viewBox="0 0 960 493" fill="none" role="img" aria-labelledby="title desc">
   <title id="title">A project index with a vertical workflow</title>
-  <desc id="desc">The research-setup skill starts or adopts a project. Its task skills guide investigation in the private workspace, sharing reproducible code, writing and checking the manuscript, preparing talks, and drafting outreach. The project summary, journal, and bibliography travel with the work.</desc>
+  <desc id="desc">The research-setup skill starts or adopts a project. Its task skills guide investigation in the private workspace, sharing reproducible code, writing and checking the manuscript, preparing talks, and drafting outreach. The optional research-coordinate skill delegates work at any stage. The project summary, journal, and bibliography travel with the work.</desc>
   <style>
     text { fill: #233d3a; font-family: system-ui, sans-serif; font-size: 15px; }
     .head { font-family: Georgia, serif; font-size: 24px; }
@@ -30,6 +30,8 @@
   <text x="24" y="312" class="small">Decisions</text>
   <text x="24" y="346" class="code">bibliography/</text>
   <text x="24" y="366" class="small">Sources</text>
+  <text x="24" y="415" class="label">Optional: delegate</text>
+  <text x="24" y="446" class="skill">research-coordinate</text>
   <text x="284" y="39" class="label">Workflow</text>
   <text x="560" y="39" class="label">Project folder</text>
   <text x="747" y="39" class="label">Agent skills</text>
@@ -42,7 +44,9 @@
   <text x="353" y="119" class="small">Test an idea in private.</text>
   <text x="560" y="97" class="code">workspace/</text>
   <text x="560" y="119" class="small">Inputs, runs, and checks</text>
+  <text x="747" y="84" class="skill">research-workspace</text>
   <text x="747" y="102" class="skill">research-work</text>
+  <text x="747" y="120" class="skill">research-literature</text>
   <path d="M353 139h582" class="rule"/>
   <path d="M305 127v24m-4-5 4 5 4-5" class="route"/>
   <g transform="translate(278 164) scale(0.56)"><path d="M1 53V4h29l8 7h52v42z" fill="#e1ebe4" class="ink" />
@@ -53,7 +57,8 @@
   <text x="353" y="204" class="small">Let collaborators rerun it.</text>
   <text x="560" y="182" class="code">repository/</text>
   <text x="560" y="204" class="small">Shared code and results</text>
-  <text x="747" y="187" class="skill">research-repository</text>
+  <text x="747" y="178" class="skill">research-repository</text>
+  <text x="747" y="196" class="skill">research-figures</text>
   <path d="M353 224h582" class="rule"/>
   <path d="M305 209v24m-4-5 4 5 4-5" class="route"/>
   <g transform="translate(285 249) scale(0.56)"><path d="M6 6h66v63H6z" fill="#e1ebe4" class="ink" />
@@ -65,8 +70,9 @@
   <text x="353" y="289" class="small">Trace claims to evidence.</text>
   <text x="560" y="267" class="code">manuscript/</text>
   <text x="560" y="289" class="small">Paper and referee replies</text>
-  <text x="747" y="272" class="skill">research-manuscript</text>
-  <text x="747" y="295" class="skill">manuscript-preflight</text>
+  <text x="747" y="254" class="skill">research-manuscript</text>
+  <text x="747" y="272" class="skill">research-figures</text>
+  <text x="747" y="290" class="skill">manuscript-preflight</text>
   <path d="M353 309h582" class="rule"/>
   <path d="M305 299v24m-4-5 4 5 4-5" class="route"/>
   <g transform="translate(283 334) scale(0.56)">
@@ -78,7 +84,8 @@
   <text x="353" y="374" class="small">Show how the result follows.</text>
   <text x="560" y="352" class="code">slides/</text>
   <text x="560" y="374" class="small">Deck, brief, and source map</text>
-  <text x="747" y="357" class="skill">research-slides</text>
+  <text x="747" y="348" class="skill">research-slides</text>
+  <text x="747" y="366" class="skill">research-figures</text>
   <path d="M353 394h582" class="rule"/>
   <path d="M305 384v24m-4-5 4 5 4-5" class="route"/>
   <g transform="translate(283 419) scale(0.56)"><path d="M9 10h69v39H54L44 59V49H9z" fill="#e1ebe4" class="ink" />

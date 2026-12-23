@@ -155,14 +155,17 @@ class WorkflowTests(unittest.TestCase):
             stdout=subprocess.PIPE,
         )
         for absent in [
+            "team.md",
             "manuscript",
             "repository",
             "outreach",
             "guides",
-            "workspace/scratch",
             "slides",
         ]:
             self.assertFalse((self.project / absent).exists())
+        # Objectives and the index appear only as reusable work accumulates.
+        workspace = self.project / "workspace"
+        self.assertEqual(list(workspace.iterdir()), [workspace / ".gitkeep"])
         # The private root starts with a clean local commit.
         self.git(self.project, "rev-parse", "--verify", "HEAD")
         self.assertFalse(self.git(self.project, "status", "--porcelain"))
@@ -228,6 +231,26 @@ class WorkflowTests(unittest.TestCase):
             )
             self.assertFalse(self.git(self.project / name, "ls-files"))
         self.run_cli("add", "manuscript", ok=False)
+
+    def test_team_from_adopted_snapshot(self):
+        self.run_cli("adopt")
+        snapshot = self.project / ".workflow"
+        manager = snapshot / "tools/workflow.py"
+        roster = self.project / "team.md"
+        self.assertFalse(roster.exists())
+        self.run_cli("add", "team", "--edition", "draft", script=manager, ok=False)
+        self.assertFalse(roster.exists())
+
+        self.run_cli("add", "team", script=manager)
+        self.assertEqual(
+            roster.read_bytes(), (snapshot / "templates/team/team.md").read_bytes()
+        )
+        self.assertIn("`@figures`", roster.read_text())
+        self.assertFalse((self.project / "workspace").exists())
+        roster.write_text("Our own team\n")
+        clash = self.run_cli("add", "team", script=manager, ok=False)
+        self.assertIn("already exists; edit it", clash.stderr + clash.stdout)
+        self.assertEqual(roster.read_text(), "Our own team\n")
 
     def test_slides_from_adopted_snapshot(self):
         self.git(self.project, "init", "-b", "main")
@@ -318,6 +341,20 @@ class WorkflowTests(unittest.TestCase):
 
     def test_release_pin_rollback_and_dirty_protection(self):
         repo, revisions = self.releases()
+        # An existing index and dated folder belong to the project across releases.
+        workspace = self.project / "workspace"
+        records = {
+            "scan-2026-01-15/README.md": "Check the latest inputs.\n",
+            "index.md": (
+                "## Open questions\n\n"
+                "- [Scan](scan-2026-01-15/README.md) — `@analyst` `@reviewer`\n"
+            ),
+        }
+        for path, content in records.items():
+            (workspace / path).parent.mkdir(parents=True, exist_ok=True)
+            (workspace / path).write_text(content)
+        roster = self.project / "team.md"
+        roster.write_text("Our analyst and reviewer\n")
         self.run_cli("adopt", "--source", str(repo))
         (self.project / "AGENTS.md").write_text(
             "Local instructions stay exactly unchanged\n"
@@ -337,6 +374,9 @@ class WorkflowTests(unittest.TestCase):
         report = self.run_cli("status").stdout
         self.assertIn("Workflow v3.0.0 (snapshot, pinned to v3.0.0)", report)
         self.assertIn("matches the installed revision", report)
+        self.assertEqual(roster.read_text(), "Our analyst and reviewer\n")
+        for path, content in records.items():
+            self.assertEqual((workspace / path).read_text(), content)
         self.assertEqual((self.project / "model.py").read_text(), 'MODEL = "fixed"\n')
         self.assertEqual(
             (self.project / "AGENTS.md").read_text(),

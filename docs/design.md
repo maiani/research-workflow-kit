@@ -15,7 +15,7 @@ calculation months after the original figure was shared.
 ## The project on disk
 
 This is the default layout of a project created with `init`, with optional
-directories marked. An existing project can adopt the skills while keeping its
+components marked. An existing project can adopt the skills while keeping its
 own layout, repositories, and build tools.
 
 ```text
@@ -29,9 +29,10 @@ own layout, repositories, and build tools.
 ├── outreach/                  optional · private drafts and artwork for communicating results
 ├── repository/                optional · reproducible code and results for collaborators, own Git history
 ├── slides/                    optional · shared design and a deck per occasion in the private root
-├── workspace/                 private investigations, inputs, and outputs
+├── workspace/                 private work organized by objective
 ├── .gitignore                 private root's Git exclusions
 ├── AGENTS.md                  local instructions and workflow overrides
+├── team.md                    optional · agent roles, for projects that use several agents
 └── project.md                 title, authors, stage, and identifiers; objective, next action
 ```
 
@@ -49,32 +50,21 @@ The bibliography has the same project-wide scope. A paper that motivates a
 control calculation belongs in the research record even if it never appears
 in the manuscript's references.
 
-### Finding an earlier scientific result
+### Private work organized by objective
 
-The journal is useful when you remember *when* a decision was made. When you
-remember the *question*, start at `workspace/index.md`. This index grows as
-investigations yield findings worth revisiting. Each entry leads to a topic
-note beside its evidence. A failed approach is worth indexing when knowing why
-it failed would save someone from repeating it.
+Work in `workspace/` is grouped by the question or deliverable it serves. A
+figure keeps its folder when its number, version or author changes, so the
+scripts and journal entries that point to it keep working. A short note beside
+the evidence states the current result and the next step. `workspace/index.md`
+links to the notes worth revisiting, including failed approaches that someone
+might otherwise repeat.
 
-For example, `workspace/cutoff-convergence/README.md` could begin with a
-question as its title and a status marking the investigation as preliminary.
-
-```yaml
----
-type: Research finding
-title: Does the peak position converge with the cutoff?
-status: draft
----
-```
-
-In the body, give the observed drift over the tested cutoffs, link the script
-and data, and say whether the peak position is converged to the precision the
-paper claims. If a later run changes the answer, update the note and record
-the decision in the journal. Using Open Knowledge Format (OKF) v0.3 gives
-readers and tools a common way to discover these notes alongside ordinary
-scratch files. The index declares the format version, and each note carries
-its own review status. [OKF specification](https://github.com/open-knowledge-format/open-knowledge-format/blob/main/SPEC.md)
+The notes use a small, documented frontmatter format instead of one specific to
+the kit, so other tools can read them. Review status lives in the note, while
+the index shows only what is active, waiting or finished. Closing an objective
+therefore never implies that its result was checked.
+[Organize private work by objective](workspace.md) has worked examples and the
+field reference.
 
 ### Independent histories for exploration, shared code, and the paper
 
@@ -116,19 +106,57 @@ two tasks touch the same file.
 | Skill | When it applies | What it contributes |
 | --- | --- | --- |
 | [research-setup](../skills/research-setup/SKILL.md) | Starting a project or adopting the kit in an existing one | Establishes the objective and project context. Adoption preserves the team's existing files and local conventions. |
-| [research-work](../skills/research-work/SKILL.md) | Investigating a question in the private workspace or shared code | Connects calculations, literature, and figures to explicit assumptions and checks such as a known limit or convergence test. |
+| [research-coordinate](../skills/research-coordinate/SKILL.md) | Optional. Talking to a specialist, delegating work or handing it over | Keeps the author in direct contact with the specialist and coordinates roles, scope and integration. |
+| [research-workspace](../skills/research-workspace/SKILL.md) | Finding earlier work, organizing private files, or updating the workspace index and notes | Recovers the current result, evidence and next step for each objective. |
+| [research-work](../skills/research-work/SKILL.md) | Developing theory, numerical experiments, code or exploratory plots | Checks the claimed observable against assumptions, relevant limits and numerical precision. |
+| [research-literature](../skills/research-literature/SKILL.md) | Searching prior work, testing novelty, checking citations or maintaining the bibliography | Connects claims to precise evidence, reconciles versions and identifies limits of the search. |
+| [research-figures](../skills/research-figures/SKILL.md) | Preparing shared notebook plots, manuscript or talk figures, or a requested FigWorks composition | Checks that the rendering communicates the underlying result at the intended size. |
 | [research-repository](../skills/research-repository/SKILL.md) | Promoting a result, integrating collaborators' changes, or preparing a code release | Makes an approved result reproducible from shared inputs and ties a release to the paper it accompanies. |
 | [research-manuscript](../skills/research-manuscript/SKILL.md) | Drafting the paper, revising it with co-authors, or answering referees | Connects substantive claims and responses to verified evidence and edits the authoritative manuscript. |
 | [research-slides](../skills/research-slides/SKILL.md) | Preparing or revising a scientific talk | Shapes the explanation for the audience, traces slide claims to evidence, and checks the rendered talk in speaking order. |
 | [manuscript-preflight](../skills/manuscript-preflight/SKILL.md) | Auditing a manuscript before submission or rechecking corrections | Reviews the source, rendered paper, references, notation, and submission files. It can also audit a standalone LaTeX manuscript. |
 | [research-outreach](../skills/research-outreach/SKILL.md) | Preparing press material, a personal post, or a research blog article | Adapts the result and visuals to the audience while preserving distinctions such as what was predicted and what was measured. |
 
-For example, if a referee asks whether a figure depends on a numerical cutoff,
-`research-work` guides the convergence check, even if the script already lives
-in `repository/`. If the authors decide to share that check, `research-repository`
-guides its inclusion in the reproducible code. `research-manuscript` connects
-the answer to the revised figure and response letter. This lets a project
-return to any task as the scientific question changes.
+For example, if a referee asks how the model was validated,
+`research-workspace` can locate the earlier study and its inputs. If the
+author already supplied the script and asked for a rerun, go straight to
+`research-work`, even if the script lives in `repository/`. If the authors
+decide to share a new check, `research-repository` guides its inclusion in
+the reproducible code. `research-manuscript` connects the answer to the
+revised paper and response letter.
+
+The destination determines how much a plot needs. A diagnostic made while
+testing a model stays with `research-work`. Once intended for collaborators,
+the plot needs a reproducible run and a legibility check. A manuscript panel
+also needs inspection in its delivery format, even if its draft lives in
+`workspace/`. The figure skill leaves FigWorks-specific operations to the
+skill shipped with the installed library.
+
+A citation check starts at the claim and the source. A novelty review expands
+to alternative terminology, related evidence and the closest earlier result.
+The literature skill gives both workflows a shared bibliography procedure
+with Pynakes when available and a manual BibTeX fallback.
+
+## One agent by default, several on request
+
+A single agent can carry a project from the first calculation to the release.
+The task skills assume nothing else, and a new project contains no roles,
+roster or assignments.
+
+Conversations still end, and a new session usually cannot read an earlier one.
+The project's files are therefore the shared memory. The journal, index and
+notes are written so that a new session, a different client or a co-author can
+continue from them alone. The kit adds no registry, background process or log
+per agent, which would duplicate these records and drift out of date.
+
+Working with several agents builds on the same files. It adds one skill,
+`research-coordinate`, which applies only when the author asks for it. Several
+agents writing to the same record would cause conflicts and blur who decided
+what. Each worker therefore saves its result beside its work, and one
+coordinator updates the shared records and commits the private root. Handles
+such as `@figures` record responsibility and start nothing by themselves. This
+also works with ordinary conversations in a client that cannot launch other
+agents. [Work with specialists](assignments.md) explains how to use it.
 
 ## Why each project carries its own workflow
 
