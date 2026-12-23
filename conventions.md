@@ -78,7 +78,8 @@ entry. Keep the actual contributors, sessions and checks attributable.
 - Add useful scholarly sources as you consult them to `bibliography/<slug>.bib`,
   including sources the manuscript does not yet cite.
 - Keep `repository/` and `manuscript/` as independent Git repositories,
-  excluded from root Git. Never add them as submodules.
+  excluded from root Git. Never add them as submodules. Either can be a link to
+  a checkout elsewhere, and a project can have several of each (see below).
 - Shared code must run without private files. Polish changes in `repository/` so
   collaborators can run the code, follow notebooks and docs, and interpret
   figures. The author decides what moves from `workspace/` to `repository/` to
@@ -89,8 +90,9 @@ entry. Keep the actual contributors, sessions and checks attributable.
   in the commit message. Leave large generated data untracked. Nested commits
   require authorization.
 - Create remotes only when authorized. Use one GitHub account or organization
-  and the names `<slug>`, `<slug>-repository`, and `<slug>-manuscript`. A
-  separate public release repository takes a descriptive name.
+  and the names `<slug>`, `<slug>-repository`, and `<slug>-manuscript`, or
+  `<slug>-<folder>` for an additional one. A linked checkout keeps its own name,
+  and a separate public release repository takes a descriptive one.
 - Treat results as hypotheses until verified analytically or numerically. Record
   who checked each result, disagreements, and fragile effects. A rerun in the
   same session is not an independent check.
@@ -105,6 +107,63 @@ Use `python .research-workflow/workflow.py add manuscript`, `add repository`,
 use the existing deck or run `add slides --edition <date-venue>` to start a
 Beamer deck in the private root repository. Keep one deck per occasion under
 `slides/` with a shared `slides/DESIGN.md`.
+
+## Several manuscripts or repositories
+
+One of each is the default. A rule that names `manuscript/` or `repository/`
+applies to every one the project has. If the request leaves open which one is
+meant and the context doesn't settle it, ask before editing.
+
+- Add a manuscript for a separate paper with its own submission. A supplement,
+  response letter, or later version stays with its paper.
+- Papers share one repository by default. Add another when code has different
+  collaborators, license, or release schedule, or is reused beyond the project.
+
+`python .research-workflow/workflow.py add manuscript --name methods` creates
+`manuscript-methods/` beside any existing manuscript, which keeps its name.
+`add repository` takes `--name` too, and `add response --name methods` answers
+that paper's referees. Add each folder to the layout table in AGENTS.md. The
+private root, workspace, bibliography, and journal stay common to all papers.
+
+With several manuscripts, describe each in the frontmatter of `project.md`,
+under its folder's name. Move `journal`, `arxiv`, `doi`, and `funding` there
+from the top level, where `title`, `authors`, and `stage` then describe the
+project as a whole. Give `authors` for a paper only when they differ. With
+several repositories, do the same for `code` and `archive`.
+
+```yaml
+manuscripts:
+  manuscript:
+    title: "Letter title"
+    stage: "revision"
+    journal: "Journal name"
+    repositories: [repository]
+  manuscript-methods:
+    title: "Methods paper title"
+    stage: "writing"
+    repositories: [repository, repository-solver]
+repositories:
+  repository-solver:
+    code: "https://example.org/solver"
+```
+
+### Linked checkouts
+
+A manuscript or repository can be a symbolic link to an existing checkout, such
+as a codebase that several projects use. Choose a checkout outside the project
+and link it with
+`add repository --name solver --link PATH`, which also works for a manuscript
+and changes nothing in the checkout. A later `add response` writes into the
+selected manuscript checkout. New outreach material stays in the private root.
+
+- Other work may depend on a linked checkout. Before editing, check its branch,
+  uncommitted changes, and own instructions, which apply there.
+- Root Git records neither the link nor its target. Note the checkout's remote
+  in the layout table. For a link made by hand, exclude it as
+  `/repository-solver`: with a trailing slash, Git would track the link.
+- Search a linked folder by naming it, since recursive searches from the root
+  often skip links. Inside it, `../` leads to the checkout's real parent, not to
+  the project.
 
 ## Workflow updates
 

@@ -25,13 +25,15 @@ python <kit-root>/research_workflow.py adopt [--title "<title>"] [--author "<aut
 
 Pass the known title and authors, one `--author` each, for later components.
 Adoption adds a pinned snapshot and an `AGENTS.md` pointer, and records them in
-the frontmatter of `project.md`; add them by hand to existing frontmatter.
-Preserve local rules. Compare them, and any conventions the author has given
-agents elsewhere, with `.research-workflow/conventions.md`; list each conflict
-for the author and record the ones kept under `## Workflow overrides` in
-AGENTS.md. Adoption alone grants no permission to change science, environments,
-manuscript settings, remotes, or publication status. Use
-`--editable /path/to/checkout` only for an explicitly designated pilot.
+the frontmatter of `project.md`; add them by hand to existing frontmatter. A
+project may already hold several papers or codebases, or link to them. Keep
+their folders and names, and list each in a layout table in AGENTS.md. Preserve
+local rules. Compare them, and any conventions the author has given agents
+elsewhere, with `.research-workflow/conventions.md`; list each conflict for the
+author and record the ones kept under `## Workflow overrides` in AGENTS.md.
+Adoption alone grants no permission to change science, environments, manuscript
+settings, remotes, or publication status. Use `--editable /path/to/checkout`
+only for an explicitly designated pilot.
 
 ## Projects from before 4.0
 
@@ -74,7 +76,9 @@ root repository locally. Pass `--commit` to also commit new nested repositories,
 only with explicit authorization; never commit into an Overleaf checkout.
 
 Add `--manuscript` or `--repository` when needed. An Overleaf URL implies
-`--manuscript` and preserves the authoritative remote as `overleaf`.
+`--manuscript` and preserves the authoritative remote as `overleaf`. For
+further papers or codebases, or to link existing checkouts, continue with `add`
+as described under "Several manuscripts or repositories" in `conventions.md`.
 Remote creation and publication require explicit authorization.
 
 ## Verify and continue

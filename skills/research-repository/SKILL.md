@@ -53,6 +53,25 @@ data/ figures/  generated outputs, ignored by Git
 - For a cache, record the generating code version and how to rebuild or
   invalidate it; a cache must not be the only source of a result.
 
+## Several papers or repositories
+
+- When one repository serves several papers, share the model package. Give each
+  paper a subfolder named after its manuscript folder in `compute/`, `plots/`,
+  `data/`, and `figures/`, and group `figures.json` the same way: two papers can
+  both have a Figure 1. Let `reproduce` run a single paper. Leave the layout of
+  an already released paper in place.
+- Before changing shared code that an earlier paper relies on, rerun that
+  paper's checks and record any change in its results. Its readers use the
+  release that accompanies it. Start release tags with the paper's name, as in
+  `letter-v1.0`, once releases cover different papers.
+- Define a model in one repository. Another that needs it declares it as a
+  dependency. A local editable install is fine during development; a release
+  pins a commit or version its readers can obtain. Never import through a
+  neighbouring folder or a link, which exist only in this project.
+- To use a codebase that already has a checkout, run
+  `python .research-workflow/workflow.py add repository --name <name> --link PATH`.
+  Keep its layout, tools, and release practice.
+
 ## Collaborate
 
 - Work on a branch. Merge collaborators' changes and preserve fetched history.
@@ -84,11 +103,11 @@ uploading an archive.
   for private paths, workspace references, credentials, unpublished data,
   oversized files, and the licenses of included material.
 - Confirm the license and how to cite the code. Tag each release and record in
-  the README which manuscript version it accompanies. Derive the README's
-  citation and `CITATION.cff` from the project's frontmatter (`project.md` in a
-  workflow project), adding ORCIDs where known. Record the public repository
-  URL and an archive DOI, for example from Zenodo, in that frontmatter first,
-  as `code` and `archive`.
+  the README which manuscript version it accompanies, naming the paper when the
+  project has several. Derive the README's citation and `CITATION.cff` from the
+  project's frontmatter (`project.md` in a workflow project), adding ORCIDs
+  where known. Record the public repository URL and an archive DOI, for example
+  from Zenodo, in that frontmatter first, as `code` and `archive`.
 
 ### Separate public repository
 

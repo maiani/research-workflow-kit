@@ -44,10 +44,10 @@ derivations, cross-checks, and likely follow-up questions in backup.
 For each substantive claim, record a stable frame label or title and the
 specific source behind it in the talk notes or source map. Use the manuscript
 section, figure panel, calculation, or external citation that a future editor
-could check. For a numerical result, keep its regime, units, and evidence
-status. Credit external results on the slides where they appear. When a result
-changes, use the map to find affected slides and flag
-discrepancies with the paper.
+could check, naming the paper when the project has several. For a numerical
+result, keep its regime, units, and evidence status. Credit external results on
+the slides where they appear. When a result changes, use the map to find
+affected slides and flag discrepancies with the paper.
 
 Show a published or manuscript panel when its axes, labels, and comparison
 survive at presentation size. Reference the maintained figure and record any

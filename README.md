@@ -148,6 +148,25 @@ python .research-workflow/workflow.py add outreach      # project-root outreach/
 python .research-workflow/workflow.py add slides --edition 2027-03-12-seminar
 ```
 
+For a second paper or codebase, give it a name. The first one keeps its folder:
+
+```sh
+python .research-workflow/workflow.py add manuscript --name methods    # manuscript-methods/
+python .research-workflow/workflow.py add repository --name solver     # repository-solver/
+python .research-workflow/workflow.py add response --name methods      # referee response for that paper
+```
+
+To use a checkout you already have, such as a codebase shared between projects
+or an Overleaf clone, link it instead. The checkout's files stay as they are:
+
+```sh
+python .research-workflow/workflow.py add repository --name solver --link ~/code/solver
+python .research-workflow/workflow.py add manuscript --link ~/papers/letter
+```
+
+[Several papers and codebases](docs/design.md#several-papers-and-codebases)
+explains when to split them.
+
 Response requires a manuscript repository. Outreach can start at any time and
 belongs to the private root repository. Talks can also start independently.
 Use an existing deck in its own format, or start a Beamer deck for a specific

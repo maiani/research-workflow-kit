@@ -10,12 +10,12 @@ instructions override them.
 
 Start with the requested audience, the paper or project result, and its status.
 In a workflow project, take the stage, journal, and paper links from the
-frontmatter of `project.md`; without `arxiv` or `doi`, the result is
-unpublished. Check the central claim against its source. Say what was measured,
-calculated, or predicted, and keep the qualification that matters to the reader.
-Use the project's existing outreach location. In a workflow project starting
-outreach, run `python .research-workflow/workflow.py add outreach` from the
-project root.
+frontmatter of `project.md`, using the paper's entry under `manuscripts` when
+there are several. Verify publication status before describing a result as
+published. Check the central claim against its source. Say what was measured, calculated, or
+predicted, and keep the qualification that matters to the reader. Use the
+project's existing outreach location. In a workflow project starting outreach,
+run `python .research-workflow/workflow.py add outreach` from the project root.
 
 ## Journal and institutional PR package
 

@@ -26,8 +26,10 @@ own layout, repositories, and build tools.
 ├── journal/
 │   └── YYYY-MM-DD.md          dated decisions, checks, and links to evidence
 ├── manuscript/                optional · authoritative paper and submission sources, own Git history
+├── manuscript-<name>/         optional · a further paper, own Git history
 ├── outreach/                  optional · private drafts and artwork for communicating results
 ├── repository/                optional · reproducible code and results for collaborators, own Git history
+├── repository-<name>/         optional · a further codebase, own Git history or a link to one
 ├── slides/                    optional · shared design and a deck per occasion in the private root
 ├── workspace/                 private work organized by objective
 ├── .gitignore                 private root's Git exclusions
@@ -86,6 +88,30 @@ needs somewhere to record evidence. Shared code becomes useful when someone
 else needs to run it. A referee response belongs beside the submission in
 `manuscript/submission/`. Outreach drafts live by default in the private root,
 where a press image or animation can serve several audiences.
+
+### Several papers and codebases
+
+A project often outgrows one paper. A letter gains a methods paper, or a solver
+written for one result becomes useful elsewhere. The private record stays
+common, because the same calculation can support both papers and the journal
+should explain it once. Each paper gets its own Git history, since it has its own
+co-authors, Overleaf project, and submission.
+
+A further paper goes in `manuscript-<name>/` beside the first, which keeps its
+name. Notes, scripts, and build files that point to `manuscript/` therefore keep
+working, and a project with one paper looks the same as before. Code follows the
+same pattern, but papers share one repository until there is a reason to split
+it. A split costs something: each release must then pin the version of the other
+codebase it needs. `project.md` records each paper's stage and identifiers, and
+which repositories reproduce it.
+
+Either folder can also be a link to a checkout elsewhere. A codebase used by
+several projects then has a single working copy, and a paper can stay where its
+authors already keep it. Root Git ignores the link as it ignores a nested
+repository, so the layout table in `AGENTS.md` records where the checkout comes
+from.
+
+### Talks
 
 A talk can start before there is a paper. Its source map links slide claims
 to the relevant calculations, figures, or papers. A speaker can reuse a

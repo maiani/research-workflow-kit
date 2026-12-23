@@ -232,6 +232,199 @@ class WorkflowTests(unittest.TestCase):
             self.assertFalse(self.git(self.project / name, "ls-files"))
         self.run_cli("add", "manuscript", ok=False)
 
+    def test_several_manuscripts_and_repositories(self):
+        self.run_cli("adopt", "--title", "Project", "--author", "A. Author")
+        (self.project / ".gitignore").write_text("*.log\n")
+        self.run_cli("add", "manuscript")
+        self.run_cli("add", "repository")
+        first = self.project / "manuscript/.latexmkrc"
+        original = first.read_bytes()
+        for component in ["manuscript", "repository"]:
+            output = self.run_cli("add", component, "--name", "methods").stdout
+            self.assertIn(f"Record {component}-methods", output)
+            folder = self.project / f"{component}-methods"
+            self.assertEqual(
+                self.git(folder, "rev-parse", "--show-toplevel"), str(folder)
+            )
+            self.run_cli("add", component, "--name", "methods", ok=False)
+        # Adding a second never touches the first, and their names stay distinct.
+        self.assertEqual(first.read_bytes(), original)
+        self.assertIn("'paper.tex'", first.read_text())
+        self.assertIn(
+            "'paper-methods.tex'",
+            (self.project / "manuscript-methods/.latexmkrc").read_text(),
+        )
+        packages = [
+            tomllib.loads((self.project / folder / "pyproject.toml").read_text())
+            for folder in ["repository", "repository-methods"]
+        ]
+        self.assertEqual(
+            [package["project"]["name"] for package in packages],
+            ["paper", "paper-methods"],
+        )
+        # The private root ignores every nested repository.
+        self.assertEqual(
+            (self.project / ".gitignore").read_text().splitlines(),
+            [
+                "*.log",
+                "/manuscript",
+                "/repository",
+                "/manuscript-methods",
+                "/repository-methods",
+            ],
+        )
+        self.run_cli("add", "response", "--name", "methods")
+        self.assertTrue(
+            (self.project / "manuscript-methods/submission/response.tex").is_file()
+        )
+        self.assertFalse((self.project / "manuscript/submission").exists())
+
+    def test_named_manuscripts_need_no_unnamed_one(self):
+        self.run_cli("adopt")
+        error = self.run_cli("add", "response", ok=False).stderr
+        self.assertIn("Set up the authoritative manuscript", error)
+        self.run_cli("add", "manuscript", "--name", "letter")
+        self.assertFalse((self.project / "manuscript").exists())
+        # A response is never placed by guessing, even with a single candidate.
+        error = self.run_cli("add", "response", ok=False).stderr
+        self.assertIn("Found manuscript-letter; select one with --name", error)
+        self.run_cli("add", "response", "--name", "other", ok=False)
+        self.assertFalse((self.project / "manuscript-other").exists())
+        for name in ["Letter", "../letter", "a_b", "-a", ""]:
+            self.run_cli("add", "manuscript", f"--name={name}", ok=False)
+        for component in ["slides", "outreach", "agent-roles"]:
+            self.run_cli("add", component, "--name", "letter", ok=False)
+
+    def test_linked_checkouts(self):
+        self.run_cli("adopt", "--author", "A. Author")
+        self.git(self.project, "init")
+        # A folder pattern from an earlier release would let Git track the link.
+        (self.project / ".gitignore").write_text("/manuscript/\n")
+        checkouts = {}
+        for name in ["paper-source", "solver"]:
+            checkouts[name] = self.base / name
+            checkouts[name].mkdir()
+            (checkouts[name] / "own.txt").write_text(name)
+            self.git(checkouts[name], "init")
+        source, solver = checkouts["paper-source"], checkouts["solver"]
+        self.run_cli("add", "manuscript", "--link", str(source))
+        self.run_cli("add", "repository", "--name", "solver", "--link", str(solver))
+        for link, checkout in [
+            ("manuscript", source),
+            ("repository-solver", solver),
+        ]:
+            self.assertTrue((self.project / link).is_symlink())
+            self.assertEqual((self.project / link).resolve(), checkout.resolve())
+            # The checkout keeps its own files: no template joins them.
+            self.assertEqual(
+                {path.name for path in checkout.iterdir()}, {".git", "own.txt"}
+            )
+        self.assertEqual(
+            (self.project / ".gitignore").read_text(),
+            "/manuscript/\n/manuscript\n/repository-solver\n",
+        )
+        untracked = self.git(self.project, "status", "--porcelain")
+        self.assertNotIn("manuscript", untracked)
+        self.assertNotIn("repository-solver", untracked)
+        self.run_cli("add", "response")
+        self.assertTrue((source / "submission/response.tex").is_file())
+        # A link keeps its place even while its checkout is missing.
+        solver.rename(self.base / "moved")
+        for extra in [[], ["--link", str(source)]]:
+            error = self.run_cli(
+                "add", "repository", "--name", "solver", *extra, ok=False
+            ).stderr
+            self.assertIn("already exists", error)
+        self.assertTrue((self.project / "repository-solver").is_symlink())
+
+    def test_linked_manuscript_keeps_other_writes_local(self):
+        self.run_cli("adopt")
+        source = self.base / "source"
+        (source / "outreach").mkdir(parents=True)
+        self.git(source, "init")
+        self.run_cli("add", "manuscript", "--link", str(source))
+        self.run_cli("add", "outreach")
+        self.assertTrue((self.project / "outreach/README.md").is_file())
+        self.assertFalse((source / "outreach/README.md").exists())
+
+        submission = source / "submission"
+        submission.symlink_to(self.base)
+        self.run_cli("add", "response", ok=False)
+        self.assertFalse((self.base / "response.tex").exists())
+        submission.unlink()
+        submission.mkdir()
+        (submission / "response.tex").symlink_to(self.base / "draft")
+        self.run_cli("add", "response", ok=False)
+        self.assertFalse((self.base / "draft").exists())
+
+    def test_nested_ignore_preserves_local_rules(self):
+        self.run_cli("adopt", "--title", "Paper", "--author", "A. Author")
+        self.git(self.project, "init")
+        ignore = self.project / ".gitignore"
+        rules = b"\r\n/repository\r\n!/repository\r\n# local  "
+        ignore.write_bytes(rules)
+        self.run_cli("add", "repository")
+        self.assertEqual(ignore.read_bytes(), rules + b"\n/repository\n")
+        self.git(self.project, "check-ignore", "repository")
+        ignore.rename(self.base / "external")
+        ignore.symlink_to(self.base / "external")
+        self.run_cli("add", "manuscript", ok=False)
+        self.assertFalse((self.project / "manuscript").exists())
+        self.assertEqual(ignore.read_bytes(), rules + b"\n/repository\n")
+
+    def test_link_needs_a_separate_checkout(self):
+        self.run_cli("adopt")
+        self.git(self.project, "init")
+        plain = self.base / "plain"
+        plain.mkdir()
+        invalid = self.base / "invalid"
+        (invalid / ".git").mkdir(parents=True)
+        inside = self.project / "workspace"
+        inside.mkdir()
+        self.git(inside, "init")
+        for target in [plain, invalid, inside, self.base / "missing", self.project]:
+            self.run_cli("add", "manuscript", "--link", str(target), ok=False)
+            self.assertFalse((self.project / "manuscript").is_symlink())
+        self.assertFalse((self.project / ".gitignore").exists())
+        self.git(plain, "init")
+        self.run_cli("add", "outreach", "--link", str(plain), ok=False)
+
+    def test_metadata_per_manuscript_leaves_project_identity(self):
+        self.run_cli("adopt")
+        (self.project / "project.md").write_text(
+            """---
+title: "Project"
+slug: "paper"
+authors:
+  - "A. Author"
+stage: "writing"
+manuscripts:
+  manuscript:
+    title: "Letter"
+    stage: "revision"
+    repositories: [repository]
+  manuscript-methods:
+    title: "Methods"
+    authors:
+      - "B. Author"
+    stage: "writing"
+    repositories:
+      - repository
+      - repository-solver
+repositories:
+  repository-solver:
+    code: "https://example.invalid/solver"
+---
+"""
+        )
+        self.assertEqual(
+            workflow.identity(self.project, check_authors=True),
+            ("paper", "Project", ["A. Author"]),
+        )
+        meta = workflow.read_frontmatter(self.project / "project.md")
+        self.assertEqual(meta["stage"], "writing")
+        self.run_cli("add", "repository", "--name", "solver")
+
     def test_agent_roles_from_adopted_snapshot(self):
         self.run_cli("adopt")
         snapshot = self.project / ".research-workflow"

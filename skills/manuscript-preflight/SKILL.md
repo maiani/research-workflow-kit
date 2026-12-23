@@ -24,8 +24,10 @@ An editorial audit cannot establish scientific validity or guarantee acceptance.
 ## Audit
 
 1. Identify the main text, supplements, target venue, and intended submission
-   contents. Assess bundle hygiene against what will be submitted: private notes
-   and response material may legitimately remain in a working checkout.
+   contents. If the project has several papers, audit the requested one and
+   check its citations of the others and the values and notation they share.
+   Assess bundle hygiene against what will be submitted: private notes and
+   response material may legitimately remain in a working checkout.
 
 2. Build with the project's documented command when practical, otherwise
    `latexmk -pdf -interaction=nonstopmode -halt-on-error <main.tex>`. Inspect
@@ -67,10 +69,11 @@ Cite file and line, quote only enough to locate each issue, and give exact
 replacements for local prose fixes. Separate confirmed findings from heuristics.
 
 In a research-workflow project, save the report as
-`workspace/preflight/YYYY-MM-DD.md`, since it may quote private notes, and
-record its path and the blocking findings in the journal; a follow-up starts
-from it. Otherwise return the report in the conversation and save it only where
-the user asks, outside the submission sources.
+`workspace/preflight/YYYY-MM-DD.md`, since it may quote private notes, or as
+`workspace/preflight/<manuscript-folder>/YYYY-MM-DD.md` with several papers,
+and record its path and the blocking findings in the journal; a follow-up
+starts from it. Otherwise return the report in the conversation and save it
+only where the user asks, outside the submission sources.
 
 ## Corrections
 

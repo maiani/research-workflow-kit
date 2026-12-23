@@ -55,6 +55,17 @@ migration adds it.
   inside `research-work`. Quick exploratory plots keep their existing workflow.
 - Use `research-literature` for prior work, novelty, citation checks and
   bibliography maintenance. It covers Pynakes and manual BibTeX workflows.
+- A project can have several manuscripts and repositories. `add manuscript` and
+  `add repository` take `--name`, which creates `manuscript-<name>/` or
+  `repository-<name>/` beside the existing folder, and `add response --name`
+  selects the paper it answers. Projects with one of each need no change. The
+  conventions describe how `project.md` records each paper.
+- A manuscript or repository can be a symbolic link to a checkout elsewhere.
+  `add manuscript --link PATH` and `add repository --link PATH` create one
+  without changing the checkout. New projects exclude `/manuscript` and
+  `/repository` without a trailing slash, because Git would otherwise track the
+  link. In an existing project, `add --link` adds the right line. If you already
+  made a link by hand, remove the slash from its line in the root `.gitignore`.
 - Working with several agents is optional. Agents work alone by default and use
   the new `research-agents` skill only when the author addresses a role or
   asks to delegate, assign or hand over work. It uses available session

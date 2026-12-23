@@ -28,9 +28,10 @@ Thumbs.db
 *~
 .*.swp
 
-# Nested git repos — each has its own .git, not tracked by root
-/manuscript/
-/repository/
+# Nested git repos, or links to them — each has its own .git, not tracked by root.
+# No trailing slash: Git would then track a link.
+/manuscript
+/repository
 
 # Bibliography: track .bib files, ignore reference PDFs and API caches
 /bibliography/*.files/

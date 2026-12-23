@@ -652,44 +652,125 @@ def install_slide_edition(stage, slides, edition):
     return destination
 
 
-def add(root, component, edition=None):
+def ignore_nested(root, folder, *, linked):
+    """Exclude the new path before creating it, preserving existing ignore rules."""
+    ignore = root / ".gitignore"
+    if ignore.is_symlink():
+        raise ValueError(f"{ignore} is a symbolic link. Git requires a regular file.")
+    pattern = f"/{folder.name}".encode()
+    existing = ignore.read_bytes() if ignore.exists() else b""
+    if (root / ".git").exists() and git(root, "ls-files", "--", folder.name):
+        raise ValueError(f"Root Git already tracks files at {folder.name}.")
+    # Only reuse a literal rule if no later negation could override it.
+    # A trailing slash excludes a directory but leaves a symlink visible.
+    for rule in reversed(existing.splitlines()):
+        if rule.startswith(b"!"):
+            break
+        if rule == pattern or (not linked and rule == pattern + b"/"):
+            return
+    with ignore.open("ab") as file:
+        if existing and not existing.endswith(b"\n"):
+            file.write(b"\n")
+        file.write(pattern + b"\n")
+
+
+def is_checkout(path):
+    """Ask Git to validate a checkout root, including a linked worktree."""
+    if not (path / ".git").exists():
+        return False
+    try:
+        return Path(git(path, "rev-parse", "--show-toplevel")).samefile(path)
+    except subprocess.CalledProcessError:
+        return False
+
+
+def add(root, component, edition=None, name=None, link=None):
     """Render a component from project.md's frontmatter and this kit's templates.
 
     A new manuscript, shared repository, or slide edition needs a fresh directory.
     Response and outreach files can join existing folders if their paths are free.
+    A name selects an additional manuscript or repository beside the unnamed one,
+    so adding a second never moves the first. A link uses an existing checkout
+    as it is instead of rendering a template.
     """
-    slug, title, authors = identity(root, check_authors=component == "repository")
-    if component in {"manuscript", "repository"} and not re.fullmatch(
-        r"[a-z0-9]+(?:-[a-z0-9]+)*", slug
-    ):
+    nested = component in {"manuscript", "repository"}
+    if link is not None and not nested:
+        raise ValueError("--link takes a checkout for a manuscript or repository.")
+    slug, title, authors = identity(
+        root, check_authors=component == "repository" and link is None
+    )
+    if nested and link is None and not re.fullmatch(r"[a-z0-9]+(?:-[a-z0-9]+)*", slug):
         raise ValueError("Use a lowercase, hyphen-separated slug in project.md.")
+    if name is not None and (
+        component not in {"manuscript", "repository", "response"}
+        or not re.fullmatch(r"[a-z0-9]+(?:-[a-z0-9]+)*", name)
+    ):
+        raise ValueError(
+            "--name takes a lowercase, hyphen-separated name for a manuscript, "
+            "repository, or response."
+        )
+    suffix = f"-{name}" if name else ""
+    manuscript = f"manuscript{suffix}"
     destinations = {
         "agent-roles": "agent-roles.md",
-        "manuscript": "manuscript",
-        "repository": "repository",
+        "manuscript": manuscript,
+        "repository": f"repository{suffix}",
         "outreach": "outreach",
         "slides": "slides",
-        "response": "manuscript/submission",
+        "response": f"{manuscript}/submission",
     }
     destination = root / destinations[component]
     if component == "outreach" and not destination.exists():
         legacy = root / "manuscript/outreach"
-        if legacy.is_dir():
+        if not legacy.parent.is_symlink() and legacy.is_dir():
             destination = legacy
-    if component == "response" and not (root / "manuscript/.git").exists():
-        raise ValueError("Set up the authoritative manuscript repository first.")
+    if component == "response" and not is_checkout(root / manuscript):
+        # Never guess which paper a response answers.
+        others = sorted(
+            p.name
+            for p in root.glob("manuscript-*")
+            if re.fullmatch(r"manuscript-[a-z0-9]+(?:-[a-z0-9]+)*", p.name)
+            and is_checkout(p)
+        )
+        raise ValueError(
+            f"No manuscript repository at {manuscript}/. "
+            + (
+                f"Found {', '.join(others)}; select one with --name."
+                if others
+                else "Set up the authoritative manuscript repository first."
+            )
+        )
     if edition is not None and (
         component != "slides" or not re.fullmatch(r"[a-z0-9]+(?:-[a-z0-9]+)*", edition)
     ):
         raise ValueError(
             "--edition takes a lowercase, hyphen-separated name for slides."
         )
-    if component in {"manuscript", "repository"} and destination.exists():
+    # A link whose checkout is missing does not "exist", but still holds the place.
+    if nested and (destination.exists() or destination.is_symlink()):
         raise ValueError(
             f"{destination} already exists; preserve it rather than creating a new repository."
         )
+    reminder = (
+        f"Record {destination.name} in the frontmatter of project.md and the "
+        "layout table in AGENTS.md."
+    )
+    if link is not None:
+        checkout = link.expanduser().resolve()
+        if not is_checkout(checkout):
+            raise ValueError(f"{checkout} is not the top folder of a Git checkout.")
+        if root.is_relative_to(checkout) or checkout.is_relative_to(root):
+            raise ValueError("Link a separate checkout outside the project.")
+        ignore_nested(root, destination, linked=True)
+        destination.symlink_to(checkout, target_is_directory=True)
+        print(
+            f"Linked {destination} to {destination.resolve()}; its files are unchanged."
+        )
+        print(reminder)
+        return
     day = datetime.now(timezone.utc).date().isoformat()
-    values = template_values(slug, title, authors, title, day)
+    # A named component's files and package need names distinct from the first one's.
+    values = template_values(slug + suffix, title, authors, title, day)
     with tempfile.TemporaryDirectory(
         prefix="research-component-", dir=root if component == "slides" else None
     ) as temporary:
@@ -697,10 +778,13 @@ def add(root, component, edition=None):
         shutil.copytree(PACKAGE / "templates" / component, stage)
         for relative, text in render(PACKAGE / "templates" / component, values).items():
             (stage / relative).write_text(text, encoding="utf-8")
-        if component in {"manuscript", "repository"}:
+        if nested:
             git(stage, "init", "-b", "main")
         if component == "slides":
             destination = install_slide_edition(stage, destination, edition or "draft")
+        elif nested:
+            ignore_nested(root, destination, linked=False)
+            shutil.copytree(stage, destination)
         elif component == "agent-roles":
             roster = (stage / "agent-roles.md").read_text(encoding="utf-8")
             try:
@@ -712,22 +796,24 @@ def add(root, component, edition=None):
                 ) from None
         else:
             # Optional files may join an existing folder, but never replace a file.
+            if destination.is_symlink():
+                raise ValueError(
+                    f"Refusing to write through the link at {destination}."
+                )
             clashes = [
                 str(path.relative_to(stage))
                 for path in stage.rglob("*")
-                if path.is_file() and (destination / path.relative_to(stage)).exists()
+                if (target := destination / path.relative_to(stage)).is_symlink()
+                or (path.is_file() and target.exists())
             ]
             if clashes:
                 raise ValueError(
                     f"{destination} already has {', '.join(clashes)}; compare the template manually."
                 )
             shutil.copytree(stage, destination, dirs_exist_ok=True)
-    if component in {"manuscript", "repository"}:
-        ignore = root / ".gitignore"
-        text = ignore.read_text() if ignore.exists() else ""
-        if f"/{component}/" not in text.splitlines():
-            ignore.write_text(text.rstrip() + f"\n/{component}/\n")
     print(f"Added {component} in {destination}; no files staged or committed.")
+    if name and nested:
+        print(reminder)
 
 
 def main():
@@ -804,6 +890,18 @@ def main():
         "--edition",
         help="slides only: occasion directory, e.g. 2027-03-12-seminar (default: draft)",
     )
+    create.add_argument(
+        "--name",
+        help="manuscript, repository, or response only: work in an additional "
+        "folder, e.g. methods for manuscript-methods/ (default: the unnamed folder)",
+    )
+    create.add_argument(
+        "--link",
+        metavar="CHECKOUT",
+        type=Path,
+        help="manuscript or repository only: link this existing Git checkout "
+        "instead of creating a new one",
+    )
     internal = commands.add_parser("_install", help=argparse.SUPPRESS)
     internal.add_argument("target", type=Path)
     internal.add_argument("--origin", required=True)
@@ -846,7 +944,7 @@ def main():
         elif args.command == "update":
             update(root, args.to, args.unpin, args.source, args.dry_run)
         elif args.command == "add":
-            add(root, args.component, args.edition)
+            add(root, args.component, args.edition, args.name, args.link)
     except (ValueError, OSError, subprocess.SubprocessError) as error:
         parser.exit(1, f"ERROR: {error}\n")
 

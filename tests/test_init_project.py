@@ -68,6 +68,10 @@ class InitializationTests(unittest.TestCase):
         (binary / "git").symlink_to(shutil.which("git"))
         self.run_init(env=dict(self.env, PATH=str(binary)))
         self.assertTrue((self.target / "manuscript/.latexmkrc").exists())
+        # Git tracks a link that only a folder pattern ("/manuscript/") excludes.
+        ignored = (self.target / ".gitignore").read_text().splitlines()
+        self.assertIn("/manuscript", ignored)
+        self.assertIn("/repository", ignored)
 
     def test_local_project_and_boundaries(self):
         self.run_init(commit=True)
