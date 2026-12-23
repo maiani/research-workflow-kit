@@ -11,7 +11,7 @@ instructions override them.
 ## Promote
 
 - Promote only the results the author approves. Create `repository/` with
-  `python .workflow/workflow.py add repository` if needed.
+  `python .research-workflow/workflow.py add repository` if needed.
 - Move each model and its observables once, then make workspace experiments
   import the shared version. Label the retained prototype as superseded, linking
   its replacement, rather than keeping two active implementations.
@@ -79,7 +79,7 @@ uploading an archive.
   intentional.
 - Check the results against the manuscript version being released, keep
   numerical settings and model choices explicit, and record the workflow version
-  used (`python .workflow/workflow.py status`).
+  used (`python .research-workflow/workflow.py status`).
 - Before anything becomes public, review the files and history to be published
   for private paths, workspace references, credentials, unpublished data,
   oversized files, and the licenses of included material.

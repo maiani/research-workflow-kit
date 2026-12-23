@@ -8,10 +8,10 @@ shared rules and names the task skills.
 
 `research_workflow.py install` registers two skills centrally: `research-setup`,
 and `manuscript-preflight`, which also works outside workflow projects. Projects
-reach `research-coordinate`, `research-workspace`, `research-work`,
+reach `research-agents`, `research-workspace`, `research-calculations`,
 `research-literature`, `research-figures`, `research-repository`,
 `research-manuscript`, `research-outreach`, `research-slides`, and
-`manuscript-preflight` through their pinned `.workflow/` snapshot. The
+`manuscript-preflight` through their pinned `.research-workflow/` snapshot. The
 AGENTS.md block points only to `conventions.md`, so skills can be renamed
 in a release without editing project files. Keep project snapshots independent
 of the development checkout unless editable mode was explicitly chosen.
@@ -22,8 +22,8 @@ of the development checkout unless editable mode was explicitly chosen.
   under `templates/`.
 - Keep each skill usable without the kit whenever its task allows: keep its
   references and the scripts only it runs inside its folder, link only within
-  that folder, and use `.workflow/` context when present rather than requiring
-  it. `tools/` holds only commands the kit itself runs.
+  that folder, and use `.research-workflow/` context when present rather than
+  requiring it. `tools/` holds only commands the kit itself runs.
 - Keep `tools/workflow.py` at that path: installed projects run it from a newly
   selected release to update.
 - Create optional project structure only when a current task requires it.
@@ -40,7 +40,7 @@ of the development checkout unless editable mode was explicitly chosen.
 
 Keep skills and project guidance independent of any harness, model or
 provider. Keep multi-agent work optional: rules for roles, assignments and
-delegation belong in `research-coordinate`, and every other skill must work for
+delegation belong in `research-agents`, and every other skill must work for
 a single agent without it. Coordination must work with ordinary conversations
 and project files even when native delegation is unavailable. Optional client
 metadata must not contain unique workflow instructions.

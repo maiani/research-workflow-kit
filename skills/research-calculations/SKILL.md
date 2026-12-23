@@ -1,9 +1,9 @@
 ---
-name: research-work
+name: research-calculations
 description: Develop and verify theoretical results, numerical experiments, research code, notebooks, and exploratory plots in private or shared work.
 ---
 
-# Research Work
+# Research Calculations
 
 Rules here are defaults; the project's AGENTS.md and the author's
 instructions override them.

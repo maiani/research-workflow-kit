@@ -5,11 +5,12 @@ description: Plan, write, revise, or review a scientific talk, connecting its sp
 
 # Research slides
 
-Follow the project's instructions, the author's brief, and the venue requirements.
-Work in the existing editable deck and its native format. Read its design
-guide before drafting or restyling slides. For a new Beamer talk in a
-workflow project, run `python .workflow/workflow.py add slides --edition <date-venue>`
-from the project root. With no edition name the starter uses `slides/draft/`.
+Follow the project's instructions, the author's brief, and the venue
+requirements. Work in the existing editable deck and its native format. Read its
+design guide before drafting or restyling slides. For a new Beamer talk in a
+workflow project, run
+`python .research-workflow/workflow.py add slides --edition <date-venue>` from
+the project root. With no edition name the starter uses `slides/draft/`.
 
 ## One deck per occasion
 

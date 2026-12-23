@@ -29,7 +29,7 @@ def main():
         help="Initialize an empty project; use init --help for options",
         add_help=False,
     )
-    for name in ["adopt", "status", "update", "add"]:
+    for name in ["adopt", "status", "update", "add", "migrate"]:
         commands.add_parser(
             name, help=f"Run {name} in the current project", add_help=False
         )
@@ -67,14 +67,14 @@ def main():
     if args.command == "init":
         script = ROOT / "tools/init_project.py"
     else:
-        # Adoption needs the kit before a snapshot exists. Once attached, the
-        # project's snapshot supplies the implementation of add, status and update.
-        local = Path.cwd() / ".workflow/tools/workflow.py"
-        script = (
-            local
-            if args.command != "adopt" and local.is_file()
-            else ROOT / "tools/workflow.py"
-        )
+        # Adoption and migration need this kit. Once attached, the project's snapshot
+        # supplies add, status and update; before 4.0 it was in .workflow/.
+        script = ROOT / "tools/workflow.py"
+        if args.command not in {"adopt", "migrate"}:
+            for folder in [".workflow", ".research-workflow"]:
+                local = Path.cwd() / folder / "tools/workflow.py"
+                if local.is_file():
+                    script = local
     command = [sys.executable, str(script)]
     if args.command != "init":
         command.append(args.command)

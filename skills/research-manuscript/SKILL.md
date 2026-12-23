@@ -19,8 +19,9 @@ the `arxiv` ID and `doi` once they exist.
 ## Set up and build
 
 - When writing starts and no manuscript repository exists, run
-  `python .workflow/workflow.py add manuscript`. For an existing Overleaf
-  project, use its authorized checkout rather than a competing manuscript.
+  `python .research-workflow/workflow.py add manuscript`. For an existing
+  Overleaf project, use its authorized checkout rather than a competing
+  manuscript.
 - Run `latexmk` (or `just build`) from `manuscript/`; `.latexmkrc` selects the
   main file. Use `latexmk other.tex` for supplemental material or
   `latexmk submission/response.tex` for a response letter.
@@ -50,8 +51,9 @@ the `arxiv` ID and `doi` once they exist.
   revision_diff.tex`, then `latexmk revision_diff.tex`. Review bibliography and
   package-specific diff issues for the actual manuscript.
 - Create only the response and material the actual report needs;
-  `python .workflow/workflow.py add response` adds a starting template under
-  `manuscript/submission/`. Map each response to manuscript edits and evidence.
+  `python .research-workflow/workflow.py add response` adds a starting template
+  under `manuscript/submission/`. Map each response to manuscript edits and
+  evidence.
 
 For a submission audit or a recheck after corrections, use
 `manuscript-preflight`.

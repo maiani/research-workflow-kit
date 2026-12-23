@@ -24,7 +24,7 @@ environments, and working preferences here or in notes linked from here.
 
 ## Workflow overrides
 
-Each rule here replaces a default from `.workflow/`. Name the default, the
-local rule, and the reason.
+Each rule here replaces a default from `.research-workflow/`. Name the default,
+the local rule, and the reason.
 
 None yet.

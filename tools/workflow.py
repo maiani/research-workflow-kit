@@ -26,8 +26,11 @@ CONTENTS = (
     "LICENSE",
     "CHANGELOG.md",
 )
+# The kit's folder in a project. Releases before 4.0 used LEGACY; `migrate` replaces it.
+FOLDER = ".research-workflow"
+LEGACY = ".workflow"
 # The kit's own record of the installed revision and update settings.
-INSTALLED = Path(".workflow/installed.json")
+INSTALLED = Path(FOLDER) / "installed.json"
 # Placeholders that templates may use; `init` fills all of them, `add` all but INIT_ONLY.
 PLACEHOLDERS = (
     "PROJECT_SLUG",
@@ -53,16 +56,22 @@ BLOCK = (
     + """
 ## Shared research workflow
 
-This project uses the shared research workflow pinned in `.workflow/`, which
-records its version and update settings. Change it only with
-`python .workflow/workflow.py`. At the start of each session, read
-`.workflow/conventions.md`: it sets the session routine and repository rules and
-names the skill for the current task. Every rule there is a default: this file
-and the author's instructions override any of them. Record lasting overrides
-under `## Workflow overrides` in this file.
+This project uses the shared research workflow pinned in `.research-workflow/`,
+which records its version and update settings. Change it only with
+`python .research-workflow/workflow.py`. At the start of each session, read
+`.research-workflow/conventions.md`: it sets the session routine and repository
+rules and names the skill for the current task. Every rule there is a default:
+this file and the author's instructions override any of them. Record lasting
+overrides under `## Workflow overrides` in this file.
 """
     + END
 )
+MIGRATE = f"""This project uses `{LEGACY}/`, which version 4.0 renames to `{FOLDER}/`. \
+Nothing was changed.
+To migrate, run this from the project root, where KIT is a checkout of version 4.0 or later:
+  python KIT/research_workflow.py migrate
+To stay on 3.x instead:
+  python {LEGACY}/workflow.py update --to v3.5.0"""
 
 
 def git(path, *args):
@@ -79,13 +88,18 @@ def write_json(path, data):
     path.write_text(json.dumps(data, indent=2) + "\n")
 
 
-def state(root):
+def is_legacy(root):
+    """Whether a release before 4.0 is attached, rather than another tool's folder."""
+    return (root / LEGACY / RELATIVE).is_file() and not (root / FOLDER).exists()
+
+
+def state(root, folder=FOLDER):
     """Return the installed version, source, revision, pin, and mode.
 
     Releases up to 3.4 kept these in workflow.json at the project root, which
     still answers for an installation they made.
     """
-    record = read_json(root / INSTALLED)
+    record = read_json(root / folder / INSTALLED.name)
     return record if "mode" in record else record | read_json(root / "workflow.json")
 
 
@@ -201,7 +215,7 @@ def package_files(package):
     files = {name: package / name for name in CONTENTS}
     launcher = package / "research_workflow.py"
     if launcher.is_file():
-        # Existing project instructions invoke .workflow/workflow.py.
+        # Project instructions invoke the launcher as workflow.py in the kit's folder.
         files["workflow.py"] = launcher
     return files
 
@@ -329,10 +343,10 @@ def describe(root, title, authors):
     )
 
 
-def ownership_problem(root):
-    """Why an update would refuse to replace `.workflow/`, or None."""
-    package = root / ".workflow"
-    if package.is_symlink() or state(root).get("mode") == "editable":
+def ownership_problem(root, folder=FOLDER):
+    """Why an update would refuse to replace the kit's folder, or None."""
+    package = root / folder
+    if package.is_symlink() or state(root, folder).get("mode") == "editable":
         return "Editable installation: manage the development checkout separately."
     if package.exists():
         metadata = read_json(package / "installed.json")
@@ -354,7 +368,7 @@ def status(root):
         f"Workflow {record.get('version', 'unknown')} ({record.get('mode', 'snapshot')}{pin})"
     )
     print(f"Source: {record.get('source', DEFAULT_SOURCE)}")
-    print(ownership_problem(root) or ".workflow/ matches the installed revision.")
+    print(ownership_problem(root) or f"{FOLDER}/ matches the installed revision.")
     if (root / "workflow.json").exists() and "mode" in read_json(root / INSTALLED):
         print(
             "workflow.json is no longer read. Check the frontmatter of project.md "
@@ -387,7 +401,7 @@ def install(
         # During an update the calling version already checked the package with the
         # rules that wrote installed.json; this version's rules may differ.
         ensure_owned(root)
-    target = root / ".workflow"
+    target = root / FOLDER
     attached = target.exists()
     if revision == "development":
         revision = source_revision(source_package)
@@ -403,7 +417,7 @@ def install(
     )
     # Stage on the target filesystem so the directory swap uses rename.
     with tempfile.TemporaryDirectory(
-        prefix=".workflow-install-", dir=root
+        prefix=f"{FOLDER}-install-", dir=root
     ) as temporary:
         stage = Path(temporary) / "package"
         stage.mkdir()
@@ -436,6 +450,53 @@ def install(
             raise
     if not attached:
         attach(root)
+
+
+def migrate(root):
+    """Replace a project's `.workflow/` from before 4.0 with this kit in FOLDER.
+
+    Refuses a snapshot with local edits. Updates paths only inside the kit's own
+    AGENTS.md block, then lists other mentions for the author to review.
+    """
+    old = root / LEGACY
+    if old.exists() and (root / FOLDER).exists():
+        raise ValueError(
+            f"Both {LEGACY}/ and {FOLDER}/ exist; compare them and remove the outdated one."
+        )
+    if not is_legacy(root):
+        raise ValueError(f"No {LEGACY}/ from a release before 4.0 found in {root}.")
+    record = state(root, LEGACY)
+    editable = old.is_symlink() or record.get("mode") == "editable"
+    if editable and (old / "conventions.md").resolve().parent != PACKAGE:
+        raise ValueError("This pilot follows another checkout; run migrate from there.")
+    if not editable and (problem := ownership_problem(root, LEGACY)):
+        raise ValueError(problem)
+    install(
+        root, origin=record.get("source", DEFAULT_SOURCE), editable=editable
+    )  # Also adds the AGENTS.md block if the project has none.
+    # Work on bytes so line endings outside the block stay as written.
+    path = root / "AGENTS.md"
+    before, begin, rest = path.read_bytes().decode("utf-8").partition(BEGIN)
+    block, end, after = rest.partition(END)
+    if end:
+        block = re.sub(r"(?<![\w-])\.workflow\b", FOLDER, block)
+    text = before + begin + block + end + after
+    path.write_bytes(text.encode("utf-8"))
+    # Only now is the old snapshot redundant. Editable folders hold links, not files.
+    if old.is_symlink():
+        old.unlink()
+    else:
+        shutil.rmtree(old)
+    print(f"Moved the kit from {LEGACY}/ to {FOLDER}/; nothing staged or committed.")
+    if record.get("pin"):
+        print(f"The pin to {record['pin']} was dropped; pin again with update --to.")
+    stale = re.compile(r"(?<![\w-])\.workflow\b|\bworkflow\.json\b")
+    for name in ("AGENTS.md", "project.md"):
+        file = root / name
+        lines = file.read_text(encoding="utf-8").splitlines() if file.exists() else []
+        for number, line in enumerate(lines, 1):
+            if stale.search(line):
+                print(f"Review {name}:{number}: {line.strip()}")
 
 
 def release(tags):
@@ -485,6 +546,11 @@ def update(root, to=None, unpin=False, source=None, dry_run=False):
             raise ValueError(
                 "Selected revision predates the updateable workflow package."
             )
+        if FOLDER not in script.read_text(encoding="utf-8"):
+            raise ValueError(
+                f"{selected} predates 4.0 and installs into {LEGACY}/; nothing was "
+                "changed. To return to it, restore the project from before the migration."
+            )
         if dry_run:
             target = f"{selected}{' (pinned)' if pin else ''} ({revision[:12]})"
             installed = record.get("version", "unknown")
@@ -513,11 +579,8 @@ def update(root, to=None, unpin=False, source=None, dry_run=False):
             ],
             check=True,
         )
-        # Installers before 3.1 keep a previous label; name the selected revision
-        # where the installed release reads it, workflow.json for releases up to 3.4.
+        # Name the selected revision even if its installer recorded no label.
         path = root / INSTALLED
-        if "mode" not in read_json(path):
-            path = root / "workflow.json"
         record = read_json(path)
         record["version"] = version_label(checkout, revision)
         write_json(path, record)
@@ -557,7 +620,7 @@ def add(root, component, edition=None):
     ):
         raise ValueError("Use a lowercase, hyphen-separated slug in project.md.")
     destinations = {
-        "team": "team.md",
+        "agent-roles": "agent-roles.md",
         "manuscript": "manuscript",
         "repository": "repository",
         "outreach": "outreach",
@@ -594,8 +657,8 @@ def add(root, component, edition=None):
             git(stage, "init", "-b", "main")
         if component == "slides":
             destination = install_slide_edition(stage, destination, edition or "draft")
-        elif component == "team":
-            roster = (stage / "team.md").read_text(encoding="utf-8")
+        elif component == "agent-roles":
+            roster = (stage / "agent-roles.md").read_text(encoding="utf-8")
             try:
                 with destination.open("x", encoding="utf-8") as file:
                     file.write(roster)
@@ -656,6 +719,9 @@ def main():
     commands.add_parser(
         "status", help="Show the installed version and local changes, offline"
     )
+    commands.add_parser(
+        "migrate", help=f"Move a project from {LEGACY}/ (before 4.0) to {FOLDER}/"
+    )
     upgrade = commands.add_parser(
         "update", help="Install the latest release or a selected version"
     )
@@ -681,7 +747,14 @@ def main():
     )
     create.add_argument(
         "component",
-        choices=["team", "manuscript", "repository", "outreach", "response", "slides"],
+        choices=[
+            "agent-roles",
+            "manuscript",
+            "repository",
+            "outreach",
+            "response",
+            "slides",
+        ],
     )
     create.add_argument(
         "--edition",
@@ -695,8 +768,13 @@ def main():
     args = parser.parse_args()
     root = args.root.resolve()
     try:
-        if args.command == "adopt":
-            if (root / "workflow.json").exists() or (root / ".workflow").exists():
+        if args.command == "migrate":
+            migrate(root)
+        elif is_legacy(args.target if args.command == "_install" else root):
+            # Updaters before 4.0 call _install and report this message.
+            raise ValueError(MIGRATE)
+        elif args.command == "adopt":
+            if (root / "workflow.json").exists() or (root / FOLDER).exists():
                 raise ValueError(
                     "Workflow already attached; use update or preserve it before switching modes."
                 )
@@ -715,9 +793,9 @@ def main():
                 pin=args.pin,
                 verified=True,
             )
-        elif not (root / ".workflow").is_dir():
+        elif not (root / FOLDER).is_dir():
             raise ValueError(
-                "No .workflow/ found; run from the project root or use --root."
+                f"No {FOLDER}/ found; run from the project root or use --root."
             )
         elif args.command == "status":
             status(root)

@@ -6,9 +6,13 @@ description: Start a research project in an empty directory or adopt the workflo
 # Set Up a Research Workflow
 
 Resolve this SKILL.md through any symlink. The kit root is two directories above
-its containing folder. Use `research_workflow.py` from a kit checkout. Inside
-an installed `.workflow/` snapshot the same launcher is named `workflow.py`.
-Keep the complete kit together for setup.
+its containing folder. Use `research_workflow.py` from a kit checkout. Inside an
+installed `.research-workflow/` snapshot the same launcher is named
+`workflow.py`. Keep the complete kit together for setup.
+
+Releases before 4.0 used `.workflow/` instead. If a project still has that
+folder, read `.workflow/` wherever this skill says `.research-workflow/`, and
+migrate only when asked.
 
 ## Existing projects
 
@@ -23,11 +27,26 @@ Pass the known title and authors, one `--author` each, for later components.
 Adoption adds a pinned snapshot and an `AGENTS.md` pointer, and records them in
 the frontmatter of `project.md`; add them by hand to existing frontmatter.
 Preserve local rules. Compare them, and any conventions the author has given
-agents elsewhere, with `.workflow/conventions.md`; list each conflict for the
-author and record the ones kept under `## Workflow overrides` in AGENTS.md.
-Adoption alone grants no permission to change science, environments, manuscript
-settings, remotes, or publication status.
-Use `--editable /path/to/checkout` only for an explicitly designated pilot.
+agents elsewhere, with `.research-workflow/conventions.md`; list each conflict
+for the author and record the ones kept under `## Workflow overrides` in
+AGENTS.md. Adoption alone grants no permission to change science, environments,
+manuscript settings, remotes, or publication status. Use
+`--editable /path/to/checkout` only for an explicitly designated pilot.
+
+## Projects from before 4.0
+
+When asked to migrate, check that the project's Git status is clean, then run
+from its root:
+
+```sh
+python <kit-root>/research_workflow.py migrate
+```
+
+It replaces `.workflow/` with `.research-workflow/`, updates the paths in the
+kit's `AGENTS.md` block, and refuses if the old snapshot has local edits. Review
+the lines it lists. Update instructions and overrides that still apply, and
+leave journal entries as written. Follow the "Migration" sections of the kit's
+CHANGELOG.md from the project's previous version on.
 
 ## New projects
 
@@ -58,9 +77,10 @@ Remote creation and publication require explicit authorization.
 
 ## Verify and continue
 
-Read the project's `AGENTS.md`. Check `python .workflow/workflow.py status` and
-the frontmatter of `project.md`. After initialization, also verify the dated
-journal, bibliography, and independent Git roots for any requested components.
-Confirm root Git excludes them. Continue the research task using
-`.workflow/conventions.md` and record the objective, evidence, and next action
-in the project context and journal.
+Read the project's `AGENTS.md`. Check
+`python .research-workflow/workflow.py status` and the frontmatter of
+`project.md`. After initialization, also verify the dated journal, bibliography,
+and independent Git roots for any requested components. Confirm root Git
+excludes them. Continue the research task using
+`.research-workflow/conventions.md` and record the objective, evidence, and next
+action in the project context and journal.

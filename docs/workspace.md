@@ -118,7 +118,7 @@ conclusion and move the link to **Completed**. If a referee asks for another
 check, reopen the same objective. Only the link moves, never the folder.
 
 If you use several agents, a line can also name the role responsible, for
-example `@figures`. [Work with specialists](assignments.md) explains how. With a
+example `@figures`. [Work with specialists](specialists.md) explains how. With a
 single agent, leave the handles out.
 
 ## Record whether a note has been checked

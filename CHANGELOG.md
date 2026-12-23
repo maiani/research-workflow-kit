@@ -3,8 +3,34 @@
 This file records changes to the research workflow itself, independently of any
 paper, dataset, or public-code release created from the template.
 
-## Unreleased
+## Unreleased (4.0.0)
 
+### Migration from 3.x
+
+Version 4.0 renames the kit's folder in each project from `.workflow/` to
+`.research-workflow/`. Until a project migrates, it keeps working on its
+installed version, and `update` stops without changing anything. To stay on
+3.x, pin it with `python .workflow/workflow.py update --to v3.5.0`.
+
+1. Commit or set aside other changes, so the move is easy to review.
+2. From the project root, run `python KIT/research_workflow.py migrate`, where
+   `KIT` is a checkout of version 4.0 or later. It installs the new folder,
+   updates the paths in the kit's `AGENTS.md` block and removes the old folder.
+   It refuses if the old folder has local edits, and it drops a pin.
+3. Review the lines it lists in `AGENTS.md` and `project.md`. Check your own
+   scripts for `.workflow/` too. Leave journal entries as written.
+4. Coming from 3.4 or earlier, also follow steps 1 to 4 of the
+   [migration from 3.4](#migration-from-34).
+
+For an editable pilot, run `migrate` from the checkout it is linked to.
+
+### Changes
+
+- The kit's folder is now `.research-workflow/`, which says what it holds and
+  is unlikely to clash with another tool. The new `migrate` command moves
+  existing projects.
+- The `research-work` skill is now `research-calculations`. Skills reach
+  projects through `conventions.md`, so project files need no change.
 - Organize recurring private work by objective. Reuse a README or existing
   note beside the evidence, and link it from `workspace/index.md` when worth
   revisiting. Optional Active, Waiting and Completed headings track progress
@@ -12,7 +38,7 @@ paper, dataset, or public-code release created from the template.
   Initialization leaves the workspace empty apart from `.gitkeep`.
 - The new `research-workspace` skill covers finding and resuming private work
   and includes YAML examples for the index and notes. Projects receive it in
-  their workflow snapshot. Routine calculations still use `research-work`.
+  their workflow snapshot. Routine calculations use `research-calculations`.
 - Record a completed note check in OKF's separate `verified` field, with `by`
   and `at`, and set `status: stable`. Earlier guidance could be read as
   `status: verified`, which OKF does not define. Correct such notes when you
@@ -24,12 +50,12 @@ paper, dataset, or public-code release created from the template.
 - Use `research-literature` for prior work, novelty, citation checks and
   bibliography maintenance. It covers Pynakes and manual BibTeX workflows.
 - Working with several agents is optional. Agents work alone by default and use
-  the new `research-coordinate` skill only when the author addresses a role or
+  the new `research-agents` skill only when the author addresses a role or
   asks to delegate, assign or hand over work. It uses available session
   controls or prepares a handoff from project files. During delegated work, the
   coordinator alone updates the project records and commits the private root.
 - On request, handles beside workspace index links record which role is
-  responsible, `add team` creates a private `team.md` roster of agent roles, and
+  responsible, `add agent-roles` creates a private `agent-roles.md` roster, and
   a private role profile can carry preferences between projects. None of these
   needs an agent service or new project configuration.
 

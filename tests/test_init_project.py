@@ -253,16 +253,18 @@ class InitializationTests(unittest.TestCase):
         )
         self.assertFalse((self.target / "scripts").exists())
         # Every skill the conventions route to must ship in the project snapshot.
-        conventions = (self.target / ".workflow/conventions.md").read_text()
-        routed = re.findall(r"`\.workflow/(skills/[a-z-]+/SKILL\.md)`", conventions)
-        self.assertIn("skills/research-coordinate/SKILL.md", routed)
+        conventions = (self.target / ".research-workflow/conventions.md").read_text()
+        routed = re.findall(
+            r"`\.research-workflow/(skills/[a-z-]+/SKILL\.md)`", conventions
+        )
+        self.assertIn("skills/research-agents/SKILL.md", routed)
         self.assertIn("skills/research-workspace/SKILL.md", routed)
-        self.assertIn("skills/research-work/SKILL.md", routed)
+        self.assertIn("skills/research-calculations/SKILL.md", routed)
         self.assertIn("skills/research-figures/SKILL.md", routed)
         self.assertIn("skills/research-literature/SKILL.md", routed)
         self.assertIn("skills/research-repository/SKILL.md", routed)
         self.assertIn("skills/manuscript-preflight/SKILL.md", routed)
-        preflight = self.target / ".workflow/skills/manuscript-preflight"
+        preflight = self.target / ".research-workflow/skills/manuscript-preflight"
         result = subprocess.run(
             [sys.executable, str(preflight / "scripts/check_manuscript.py"), "--help"],
             text=True,
@@ -271,12 +273,12 @@ class InitializationTests(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertTrue((preflight / "references/checklist.md").is_file())
         self.assertEqual(
-            (self.target / ".workflow/LICENSE").read_text(),
+            (self.target / ".research-workflow/LICENSE").read_text(),
             (SKILL / "LICENSE").read_text(),
         )
-        self.assertFalse((self.target / ".workflow/tests").exists())
+        self.assertFalse((self.target / ".research-workflow/tests").exists())
         for path in routed:
-            self.assertTrue((self.target / ".workflow" / path).exists(), path)
+            self.assertTrue((self.target / ".research-workflow" / path).exists(), path)
 
     def test_check_covers_every_template(self):
         kit = self.root / "kit"

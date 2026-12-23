@@ -66,7 +66,7 @@ class WorkflowTests(unittest.TestCase):
         ).strip()
 
     def state(self, **values):
-        path = self.project / ".workflow/installed.json"
+        path = self.project / ".research-workflow/installed.json"
         record = json.loads(path.read_text())
         record.update(values)
         path.write_text(json.dumps(record))
@@ -155,7 +155,7 @@ class WorkflowTests(unittest.TestCase):
             stdout=subprocess.PIPE,
         )
         for absent in [
-            "team.md",
+            "agent-roles.md",
             "manuscript",
             "repository",
             "outreach",
@@ -184,10 +184,10 @@ class WorkflowTests(unittest.TestCase):
         self.assertLess(end, agents.index("\n## Workflow overrides\n"))
         # The snapshot carries the changelog, to check overrides after an update.
         self.assertEqual(
-            (self.project / ".workflow/CHANGELOG.md").read_text(),
+            (self.project / ".research-workflow/CHANGELOG.md").read_text(),
             (SKILL / "CHANGELOG.md").read_text(),
         )
-        # One file records the project's identity; the kit keeps its state in .workflow/.
+        # One file records the project's identity; the kit keeps its state in .research-workflow/.
         self.assertEqual(
             workflow.identity(self.project), ("paper", "Paper", ['A "quoted" author'])
         )
@@ -196,7 +196,7 @@ class WorkflowTests(unittest.TestCase):
         self.assertEqual(meta["stage"], "exploration")
         self.assertFalse((self.project / "workflow.json").exists())
         self.assertTrue(self.state()["version"])
-        launcher = self.project / ".workflow/workflow.py"
+        launcher = self.project / ".research-workflow/workflow.py"
         self.assertTrue(
             (launcher.parent / "skills/research-outreach/SKILL.md").is_file()
         )
@@ -232,30 +232,33 @@ class WorkflowTests(unittest.TestCase):
             self.assertFalse(self.git(self.project / name, "ls-files"))
         self.run_cli("add", "manuscript", ok=False)
 
-    def test_team_from_adopted_snapshot(self):
+    def test_agent_roles_from_adopted_snapshot(self):
         self.run_cli("adopt")
-        snapshot = self.project / ".workflow"
+        snapshot = self.project / ".research-workflow"
         manager = snapshot / "tools/workflow.py"
-        roster = self.project / "team.md"
+        roster = self.project / "agent-roles.md"
         self.assertFalse(roster.exists())
-        self.run_cli("add", "team", "--edition", "draft", script=manager, ok=False)
+        self.run_cli(
+            "add", "agent-roles", "--edition", "draft", script=manager, ok=False
+        )
         self.assertFalse(roster.exists())
 
-        self.run_cli("add", "team", script=manager)
+        self.run_cli("add", "agent-roles", script=manager)
         self.assertEqual(
-            roster.read_bytes(), (snapshot / "templates/team/team.md").read_bytes()
+            roster.read_bytes(),
+            (snapshot / "templates/agent-roles/agent-roles.md").read_bytes(),
         )
         self.assertIn("`@figures`", roster.read_text())
         self.assertFalse((self.project / "workspace").exists())
-        roster.write_text("Our own team\n")
-        clash = self.run_cli("add", "team", script=manager, ok=False)
+        roster.write_text("Our own roles\n")
+        clash = self.run_cli("add", "agent-roles", script=manager, ok=False)
         self.assertIn("already exists; edit it", clash.stderr + clash.stdout)
-        self.assertEqual(roster.read_text(), "Our own team\n")
+        self.assertEqual(roster.read_text(), "Our own roles\n")
 
     def test_slides_from_adopted_snapshot(self):
         self.git(self.project, "init", "-b", "main")
         self.run_cli("adopt")
-        snapshot = self.project / ".workflow"
+        snapshot = self.project / ".research-workflow"
         manager = snapshot / "tools/workflow.py"
         slides = self.project / "slides"
         self.assertFalse(slides.exists())
@@ -305,15 +308,15 @@ class WorkflowTests(unittest.TestCase):
     def test_adoption_preserves_local_files_and_foreign_skills(self):
         (self.project / "AGENTS.md").write_text("# Local model\nOnly two models.\n")
         (self.project / "project.md").write_text("Scientific evidence")
-        foreign = self.project / ".agents/skills/research-work"
+        foreign = self.project / ".agents/skills/research-calculations"
         foreign.mkdir(parents=True)
         (foreign / "SKILL.md").write_text("My own skill")
         self.run_cli("adopt")
         agents = (self.project / "AGENTS.md").read_text()
         self.assertTrue(agents.startswith("# Local model\nOnly two models."))
         # The block routes only to the owned conventions file, so skills can be renamed.
-        self.assertIn(".workflow/conventions.md", agents)
-        self.assertNotIn(".workflow/skills/", agents)
+        self.assertIn(".research-workflow/conventions.md", agents)
+        self.assertNotIn(".research-workflow/skills/", agents)
         self.assertIn("`## Workflow overrides`", agents)
         self.assertEqual(
             (self.project / "project.md").read_text(), "Scientific evidence"
@@ -327,7 +330,9 @@ class WorkflowTests(unittest.TestCase):
         conventions = (SKILL / "conventions.md").read_text()
         self.assertIn("## Defaults and overrides", conventions)
         self.assertIn("`## Workflow overrides`", conventions)
-        routed = re.findall(r"\.workflow/(skills/[\w-]+/SKILL\.md)", conventions)
+        routed = re.findall(
+            r"\.research-workflow/(skills/[\w-]+/SKILL\.md)", conventions
+        )
         self.assertTrue(routed)
         # A skill read mid-session repeats the precedence; preflight, which also
         # runs outside projects, opens by deferring to the project's instructions.
@@ -353,7 +358,7 @@ class WorkflowTests(unittest.TestCase):
         for path, content in records.items():
             (workspace / path).parent.mkdir(parents=True, exist_ok=True)
             (workspace / path).write_text(content)
-        roster = self.project / "team.md"
+        roster = self.project / "agent-roles.md"
         roster.write_text("Our analyst and reviewer\n")
         self.run_cli("adopt", "--source", str(repo))
         (self.project / "AGENTS.md").write_text(
@@ -382,7 +387,7 @@ class WorkflowTests(unittest.TestCase):
             (self.project / "AGENTS.md").read_text(),
             "Local instructions stay exactly unchanged\n",
         )
-        conventions = self.project / ".workflow/conventions.md"
+        conventions = self.project / ".research-workflow/conventions.md"
         conventions.write_text("Local work")
         self.run_cli("update", "--unpin", ok=False)
         self.assertEqual(conventions.read_text(), "Local work")
@@ -487,11 +492,14 @@ class WorkflowTests(unittest.TestCase):
             self.assertEqual(summary.read_text(), text)
         self.run_cli("add", "slides")
 
-    @unittest.skipUnless(has_revision("v3.4.0"), "needs the v3.4.0 release tag")
-    def test_update_from_3_4_retires_workflow_json(self):
+    @unittest.skipUnless(
+        has_revision("v3.4.0") and has_revision("v3.5.0"), "needs the 3.x release tags"
+    )
+    def test_migrate_from_3_x(self):
         # The next release is this working tree, committed on top of the real history.
         upstream = self.base / "upstream"
         self.git(self.base, "clone", "--quiet", str(SKILL), str(upstream))
+        shutil.rmtree(upstream / "skills")
         shutil.copytree(
             PACKAGE,
             upstream,
@@ -501,38 +509,119 @@ class WorkflowTests(unittest.TestCase):
         self.git(upstream, "add", "-A")
         self.git(upstream, "commit", "--quiet", "--allow-empty", "-m", "Next")
         current = self.git(upstream, "rev-parse", "HEAD")
-        self.run_cli("adopt", "--source", str(upstream))
-        # Rolling back to 3.4 restores its workflow.json, with the selected label.
-        self.run_cli("update", "--to", "v3.4.0")
-        legacy = json.loads((self.project / "workflow.json").read_text())
-        self.assertEqual(legacy["version"], "v3.4.0")
-        old = self.project / ".workflow/tools/workflow.py"
-        # A plain update must leave the pin and the old metadata in use.
-        self.run_cli("update", script=old)
-        self.assertEqual(
-            json.loads((self.project / "workflow.json").read_text()), legacy
+        launcher = upstream / "research_workflow.py"
+
+        def launch(*args, ok=True):
+            result = subprocess.run(
+                [sys.executable, str(launcher), *args],
+                cwd=self.project,
+                env=self.env,
+                text=True,
+                capture_output=True,
+            )
+            self.assertEqual(result.returncode == 0, ok, result.stdout + result.stderr)
+            return result
+
+        def contents():
+            return {
+                str(path.relative_to(self.project)): path.read_bytes()
+                for path in self.project.rglob("*")
+                if path.is_file() and "__pycache__" not in path.parts
+            }
+
+        for tag in ["v3.4.0", "v3.5.0"]:
+            with self.subTest(tag):
+                kit = self.base / f"kit-{tag}"
+                self.git(self.base, "clone", "--quiet", "-b", tag, str(SKILL), str(kit))
+                self.project = self.base / f"paper-{tag}"
+                self.project.mkdir()
+                self.run_cli(
+                    "adopt", "--source", str(upstream), script=kit / "tools/workflow.py"
+                )
+                agents = self.project / "AGENTS.md"
+                override = "- Replaces the commit rule in `.workflow/`.\r\n"
+                with agents.open("ab") as file:
+                    file.write(override.encode())
+                before = contents()
+                # The installed 3.x updater stops with instructions and changes nothing.
+                old = self.project / ".workflow/tools/workflow.py"
+                refused = self.run_cli("update", "--to", current, script=old, ok=False)
+                self.assertIn("research_workflow.py migrate", refused.stderr)
+                self.assertIn("migrate", self.run_cli("status", ok=False).stderr)
+                self.assertIn("migrate", self.run_cli("adopt", ok=False).stderr)
+                self.assertEqual(contents(), before)
+                # Until then, the new launcher runs the project's own version.
+                self.assertIn(f"Workflow {tag}", launch("status").stdout)
+                conventions = self.project / ".workflow/conventions.md"
+                original = conventions.read_bytes()
+                conventions.write_text("Local work")
+                self.assertIn("local changes", launch("migrate", ok=False).stderr)
+                self.assertFalse((self.project / workflow.FOLDER).exists())
+                conventions.write_bytes(original)
+
+                report = launch("migrate").stdout
+                self.assertFalse((self.project / ".workflow").exists())
+                text = agents.read_bytes().decode()
+                block = text[: text.index("<!-- END research-workflow -->")]
+                self.assertIn("`.research-workflow/conventions.md`", block)
+                self.assertNotIn("`.workflow/", block)
+                # Text outside the block stays exactly as written and is listed.
+                self.assertTrue(text.endswith(override))
+                self.assertIn(override.strip(), report)
+                self.assertEqual(self.state()["revision"], current)
+                self.assertEqual(self.state()["source"], str(upstream))
+                status = launch("status").stdout
+                self.assertIn("matches the installed revision", status)
+                self.assertEqual(
+                    "workflow.json is no longer read" in status, tag == "v3.4.0"
+                )
+                launch("migrate", ok=False)
+                # Older releases use the old folder, so they cannot replace this one.
+                after = contents()
+                refused = launch("update", "--to", tag, ok=False)
+                self.assertIn("predates 4.0", refused.stderr)
+                self.assertEqual(contents(), after)
+                self.assertIn(
+                    "Up to date", launch("update", "--dry-run", "--to", current).stdout
+                )
+
+    def test_migrate_editable_pilot_keeps_its_checkout(self):
+        kit = self.base / "kit"
+        shutil.copytree(
+            PACKAGE, kit, ignore=shutil.ignore_patterns(".git", "__pycache__")
         )
-        self.assertIn("Workflow v3.4.0", self.run_cli("status", script=old).stdout)
-        self.assertIn("Workflow v3.4.0", self.run_cli("status").stdout)
-        # The 3.4 manager runs the new installer, then relabels workflow.json.
-        self.run_cli("update", "--to", current, script=old)
-        record = self.state()
-        self.assertEqual(
-            [record[key] for key in ["mode", "revision", "pin", "source"]],
-            ["snapshot", current, current, str(upstream)],
+        files = sorted(
+            path for path in kit.rglob("*") if "__pycache__" not in str(path)
         )
-        self.assertTrue((self.project / "workflow.json").exists())
-        report = self.run_cli("status").stdout
-        self.assertIn("matches the installed revision", report)
-        self.assertIn("workflow.json is no longer read", report)
-        self.assertIn("project.md", self.run_cli("add", "repository", ok=False).stderr)
-        (self.project / "workflow.json").unlink()
-        self.assertNotIn("workflow.json", self.run_cli("status").stdout)
-        self.assertIn("Up to date", self.run_cli("update", "--dry-run").stdout)
+        script = kit / "tools/workflow.py"
+        self.run_cli("adopt", "--editable", str(kit), script=script)
+        (self.project / workflow.FOLDER).rename(self.project / ".workflow")
+        # Another checkout must not take over the pilot.
+        self.assertIn("another checkout", self.run_cli("migrate", ok=False).stderr)
+        self.run_cli("migrate", script=script)
+        self.assertFalse((self.project / ".workflow").exists())
+        self.assertEqual(self.state()["mode"], "editable")
+        self.assertEqual(
+            (self.project / workflow.FOLDER / "conventions.md").resolve(),
+            (kit / "conventions.md").resolve(),
+        )
+        self.assertEqual(
+            sorted(path for path in kit.rglob("*") if "__pycache__" not in str(path)),
+            files,
+        )
+
+    def test_another_tools_workflow_folder_is_left_alone(self):
+        other = self.project / ".workflow/pipeline.yml"
+        other.parent.mkdir()
+        other.write_text("steps: []\n")
+        self.run_cli("adopt")
+        self.run_cli("status")
+        self.run_cli("migrate", ok=False)
+        self.assertEqual(other.read_text(), "steps: []\n")
 
     def test_central_entry_uses_project_snapshot(self):
         self.run_cli("adopt", "--author", "A. Author")
-        readme = self.project / ".workflow/templates/repository/README.md"
+        readme = self.project / ".research-workflow/templates/repository/README.md"
         readme.write_text("Pinned project template\n")
         subprocess.run(
             [sys.executable, str(SKILL / "research_workflow.py"), "add", "repository"],
@@ -548,7 +637,7 @@ class WorkflowTests(unittest.TestCase):
 
     def test_installed_launcher_can_adopt_another_project(self):
         self.run_cli("adopt")
-        launcher = self.project / ".workflow/workflow.py"
+        launcher = self.project / ".research-workflow/workflow.py"
         other = self.base / "second-project"
         other.mkdir()
         subprocess.run(
@@ -558,7 +647,7 @@ class WorkflowTests(unittest.TestCase):
             capture_output=True,
         )
         result = subprocess.run(
-            [sys.executable, str(other / ".workflow/workflow.py"), "status"],
+            [sys.executable, str(other / ".research-workflow/workflow.py"), "status"],
             cwd=other,
             check=True,
             text=True,
@@ -568,7 +657,7 @@ class WorkflowTests(unittest.TestCase):
 
     def test_update_handoff_trusts_the_calling_version(self):
         self.run_cli("adopt")
-        conventions = self.project / ".workflow/conventions.md"
+        conventions = self.project / ".research-workflow/conventions.md"
         conventions.write_text("Changed under older ownership rules")
         self.run_cli("update", ok=False)
         # Only update calls _install, after its own version has checked ownership.
@@ -583,7 +672,7 @@ class WorkflowTests(unittest.TestCase):
         self.run_cli(
             "adopt", "--editable", str(PACKAGE), "--title", "Paper", "--author", "A"
         )
-        package = self.project / ".workflow"
+        package = self.project / ".research-workflow"
         # Only the kit files are linked, not the checkout's history, tests, or docs.
         self.assertFalse(package.is_symlink())
         self.assertEqual(

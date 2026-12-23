@@ -31,7 +31,7 @@ task, your message is relayed to it instead.
 > layouts and a reviewer check both. I want to talk directly to the designer.
 
 The agent you ask becomes the coordinator and follows the
-[coordination skill](../skills/research-coordinate/SKILL.md). It gives each
+[coordination skill](../skills/research-agents/SKILL.md). It gives each
 worker a scope and a stopping point and allows only one writer per file. How you
 reach a worker depends on the client you use.
 
@@ -68,7 +68,7 @@ chat is lost to it.
 | Shared record | What it holds | Who writes it during delegated work |
 | --- | --- | --- |
 | The note beside the work | Current result, checks, limits and next step | The worker, before reporting back |
-| `team.md`, if you keep one | Agent roles and their standing responsibilities | The coordinator |
+| `agent-roles.md`, if you keep one | Agent roles and their standing responsibilities | The coordinator |
 | `workspace/index.md` | Active, waiting and finished objectives, with handles | The coordinator |
 | `journal/` | Dated decisions and checks, attributed to whoever made them | The coordinator |
 | `project.md` and the bibliography | Current objective and sources consulted | The coordinator |
@@ -119,15 +119,15 @@ editing it.
 
 ## Keep an agent roster
 
-If you use the same roles throughout a project, you can list them in `team.md`
-beside `project.md`. Create it from the project root.
+If you use the same roles throughout a project, you can list them in
+`agent-roles.md` beside `project.md`. Create it from the project root.
 
 ```sh
-python .workflow/workflow.py add team
+python .research-workflow/workflow.py add agent-roles
 ```
 
-The [starter roster](../templates/team/team.md) has two example roles. Replace
-them with the ones your project uses.
+The [starter roster](../templates/agent-roles/agent-roles.md) has two example
+roles. Replace them with the ones your project uses.
 
 ```markdown
 | Agent | Responsibility |
@@ -142,7 +142,7 @@ so do workflow updates.
 
 | Question | Where to look |
 | --- | --- |
-| Which agent roles does this project use? | `team.md`, if you keep one |
+| Which agent roles does this project use? | `agent-roles.md`, if you keep one |
 | Which role is responsible for each objective? | `workspace/index.md` |
 | Which sessions are running? | Your client's session controls, where available |
 | Which preferences carry across projects? | The private profile described below |

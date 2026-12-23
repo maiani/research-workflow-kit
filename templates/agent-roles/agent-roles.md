@@ -1,4 +1,4 @@
-# Agent team
+# Agent roles
 
 | Agent | Responsibility |
 | --- | --- |

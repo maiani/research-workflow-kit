@@ -6,7 +6,8 @@ description: Review and polish a scientific LaTeX manuscript, thesis, or supplem
 # Manuscript Preflight
 
 Follow the project's instructions and build documentation. In workflow projects,
-use the context and journal specified by `.workflow/conventions.md`.
+use the context and journal specified by `.research-workflow/conventions.md`, or
+`.workflow/conventions.md` in projects from before version 4.0.
 Report findings by default. Edit when requested or required by the task.
 An editorial audit cannot establish scientific validity or guarantee acceptance.
 

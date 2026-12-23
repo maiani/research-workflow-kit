@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="960" height="493" viewBox="0 0 960 493" fill="none" role="img" aria-labelledby="title desc">
   <title id="title">A project index with a vertical workflow</title>
-  <desc id="desc">The research-setup skill starts or adopts a project. Its task skills guide investigation in the private workspace, sharing reproducible code, writing and checking the manuscript, preparing talks, and drafting outreach. The optional research-coordinate skill delegates work at any stage. The project summary, journal, and bibliography travel with the work.</desc>
+  <desc id="desc">The research-setup skill starts or adopts a project. Its task skills guide investigation in the private workspace, sharing reproducible code, writing and checking the manuscript, preparing talks, and drafting outreach. The optional research-agents skill delegates work at any stage. The project summary, journal, and bibliography travel with the work.</desc>
   <style>
     text { fill: #233d3a; font-family: system-ui, sans-serif; font-size: 15px; }
     .head { font-family: Georgia, serif; font-size: 24px; }
@@ -22,7 +22,7 @@
   <text x="24" y="43" class="head setup-title">Start or adopt</text>
   <text x="24" y="71" class="skill setup-skill">research-setup</text>
   <text x="24" y="125" class="label">Skills and conventions</text>
-  <text x="24" y="150" class="code">.workflow/</text>
+  <text x="24" y="150" class="code">.research-workflow/</text>
   <text x="24" y="207" class="label">Project record</text>
   <text x="24" y="238" class="code">project.md</text>
   <text x="24" y="258" class="small">Objective</text>
@@ -31,7 +31,7 @@
   <text x="24" y="346" class="code">bibliography/</text>
   <text x="24" y="366" class="small">Sources</text>
   <text x="24" y="415" class="label">Optional: delegate</text>
-  <text x="24" y="446" class="skill">research-coordinate</text>
+  <text x="24" y="446" class="skill">research-agents</text>
   <text x="284" y="39" class="label">Workflow</text>
   <text x="560" y="39" class="label">Project folder</text>
   <text x="747" y="39" class="label">Agent skills</text>
@@ -45,7 +45,7 @@
   <text x="560" y="97" class="code">workspace/</text>
   <text x="560" y="119" class="small">Inputs, runs, and checks</text>
   <text x="747" y="84" class="skill">research-workspace</text>
-  <text x="747" y="102" class="skill">research-work</text>
+  <text x="747" y="102" class="skill">research-calculations</text>
   <text x="747" y="120" class="skill">research-literature</text>
   <path d="M353 139h582" class="rule"/>
   <path d="M305 127v24m-4-5 4 5 4-5" class="route"/>

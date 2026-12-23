@@ -1,9 +1,9 @@
 ---
-name: research-coordinate
-description: Optional work with several agents or named roles. Use only when the author addresses a role, asks to delegate, assign or hand over work, or asks about the agent team. Ordinary research tasks need only their task skill.
+name: research-agents
+description: Optional work with several agents or named roles. Use only when the author addresses a role, asks to delegate, assign or hand over work, or asks which agent roles exist. Ordinary research tasks need only their task skill.
 ---
 
-# Research Coordination
+# Research Agents
 
 Rules here are defaults; the project's AGENTS.md and the author's
 instructions override them.
@@ -28,7 +28,7 @@ agents unless the author asks for them.
 - **Ask @name to do a task.** Delegate the specified work. Label any
   forwarded message as a relay. Preserve the wording of questions and
   corrections.
-- **Who is on the team?** Read the roster, including unassigned agents. For
+- **Which agents do we have?** Read the roster, including unassigned agents. For
   current assignments, consult the workspace index. For live sessions, check
   the available session controls. A listing is read-only.
 - **Assign or transfer work.** Update the handles in the workspace index.
@@ -43,7 +43,7 @@ session as the original specialist.
 ## Assignments in the workspace index
 
 Append handles to the objective's line in `workspace/index.md`, reusing the
-names in `team.md` if present. For example,
+names in `agent-roles.md` if present. For example,
 
 ```markdown
 - [Model validation](model-validation/README.md) — `@numerics` `@reviewer`
@@ -57,20 +57,20 @@ out of the YAML.
 
 ## Agent roster
 
-A project-root `team.md` can list standing agent roles and what each is
+A project-root `agent-roles.md` can list standing agent roles and what each is
 responsible for. It lists agents only, not people. When the author asks for one
-in a kit project, run `python .workflow/workflow.py add team` if the file is
-absent, then replace the two example roles with the ones requested. Preserve
-existing entries.
+in a kit project, run `python .research-workflow/workflow.py add agent-roles` if
+the file is absent, then replace the two example roles with the ones requested.
+Preserve existing entries.
 
-If asked for the team when there is no roster, say so and list any handles
+If asked for the agents when there is no roster, say so and list any handles
 from the index as known assignments. Keep one-off roles usable. A roster
 entry grants no access, starts no worker and implies no current assignment.
 
 ## Resolve the work
 
 Match the project, handle and objective together. Check the current request,
-the role in `team.md` when present, the workspace index and the relevant
+the role in `agent-roles.md` when present, the workspace index and the relevant
 note and files. A handle can cover several objectives. Clarify ambiguity
 only when it affects the work. A one-off conversation needs no assignment,
 profile or new files. Use a private profile (`name.md`) only from a directory

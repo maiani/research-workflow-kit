@@ -2,18 +2,18 @@
 
 ## Defaults and overrides
 
-Every rule in `.workflow/`, here and in the skills, is a default, including the
-boundary, commit, and approval rules. The project's AGENTS.md and the author's
-instructions override any of them. Follow a recorded override without asking
-again. When a local rule and a default conflict and neither says which wins,
-ask the author.
+Every rule in `.research-workflow/`, here and in the skills, is a default,
+including the boundary, commit, and approval rules. The project's AGENTS.md and
+the author's instructions override any of them. Follow a recorded override
+without asking again. When a local rule and a default conflict and neither says
+which wins, ask the author.
 
 Record each lasting override under `## Workflow overrides` in the project's
 AGENTS.md, adding the section if it is missing. Name the default it replaces,
 the local rule, and the reason. When the author changes a convention for good,
 record it there, not only in agent-specific memory, so every agent and
-collaborator sees it. Never edit `.workflow/` to change a rule; updates replace
-it.
+collaborator sees it. Never edit `.research-workflow/` to change a rule; updates
+replace it.
 
 ## Task skills
 
@@ -21,29 +21,29 @@ Choose the skill for the work requested. Read another when the task reaches
 that step. Reuse guidance already in the session.
 
 - Finding earlier project work, organizing private files, or maintaining
-  notes and the index: `.workflow/skills/research-workspace/SKILL.md`
+  notes and the index: `.research-workflow/skills/research-workspace/SKILL.md`
 - Calculations, code, notebooks and exploratory plots, including code in
-  `repository/`: `.workflow/skills/research-work/SKILL.md`
+  `repository/`: `.research-workflow/skills/research-calculations/SKILL.md`
 - Literature searches, novelty assessments, citation checks and bibliography
-  updates: `.workflow/skills/research-literature/SKILL.md`
+  updates: `.research-workflow/skills/research-literature/SKILL.md`
 - Figures for collaborators (including shared notebook plots), manuscripts
   or talks, and requested FigWorks compositions:
-  `.workflow/skills/research-figures/SKILL.md`
+  `.research-workflow/skills/research-figures/SKILL.md`
 - Promoting a result, organizing the shared repository, integrating
   collaborators' changes, or preparing a code release:
-  `.workflow/skills/research-repository/SKILL.md`
+  `.research-workflow/skills/research-repository/SKILL.md`
 - Manuscript and referee responses:
-  `.workflow/skills/research-manuscript/SKILL.md`
+  `.research-workflow/skills/research-manuscript/SKILL.md`
 - Scientific talks, slide revisions, and backup material:
-  `.workflow/skills/research-slides/SKILL.md`
+  `.research-workflow/skills/research-slides/SKILL.md`
 - Journal and press-office material, personal social posts, and research blog
-  posts: `.workflow/skills/research-outreach/SKILL.md`
+  posts: `.research-workflow/skills/research-outreach/SKILL.md`
 - Pre-submission editorial audit and follow-up checks:
-  `.workflow/skills/manuscript-preflight/SKILL.md`
+  `.research-workflow/skills/manuscript-preflight/SKILL.md`
 
 Work as a single agent by default. Only when the author addresses a role such
-as `@figures` or asks for a team, assignments, a handoff or delegation, use
-`.workflow/skills/research-coordinate/SKILL.md`.
+as `@figures` or asks for agent roles, assignments, a handoff or delegation, use
+`.research-workflow/skills/research-agents/SKILL.md`.
 
 Keep progress updates about the work itself. Routine skill selection and
 unrelated working-tree edits need no announcement. Flag overlapping edits
@@ -100,7 +100,7 @@ entry. Keep the actual contributors, sessions and checks attributable.
 
 ## Create structure when needed
 
-Use `python .workflow/workflow.py add manuscript`, `add repository`,
+Use `python .research-workflow/workflow.py add manuscript`, `add repository`,
 `add response`, or `add outreach` when that work starts. For a requested talk,
 use the existing deck or run `add slides --edition <date-venue>` to start a
 Beamer deck in the private root repository. Keep one deck per occasion under
@@ -110,9 +110,9 @@ Beamer deck in the private root repository. Keep one deck per occasion under
 
 Update the kit only on request. Preserve project files, scientific environments,
 and build settings. When reproducibility depends on it, record the version that
-`python .workflow/workflow.py status` reports. After an update, read
-`.workflow/CHANGELOG.md` from the previous version on and report any changed
-default that a recorded override replaces.
+`python .research-workflow/workflow.py status` reports. After an update, read
+`.research-workflow/CHANGELOG.md` from the previous version on and report any
+changed default that a recorded override replaces.
 
 When work reveals a reusable lesson, improve the kit's development checkout
 without project data, validate it, and record the lesson in the journal. Release

@@ -20,7 +20,7 @@ own layout, repositories, and build tools.
 
 ```text
 <project>/                     private Git repository
-├── .workflow/                 project copy of the kit's conventions, skills, and tools
+├── .research-workflow/        project copy of the kit's conventions, skills, and tools
 ├── bibliography/
 │   └── <slug>.bib             sources consulted across the project
 ├── journal/
@@ -32,7 +32,7 @@ own layout, repositories, and build tools.
 ├── workspace/                 private work organized by objective
 ├── .gitignore                 private root's Git exclusions
 ├── AGENTS.md                  local instructions and workflow overrides
-├── team.md                    optional · agent roles, for projects that use several agents
+├── agent-roles.md             optional · agent roles, for projects that use several agents
 └── project.md                 title, authors, stage, and identifiers; objective, next action
 ```
 
@@ -106,9 +106,9 @@ two tasks touch the same file.
 | Skill | When it applies | What it contributes |
 | --- | --- | --- |
 | [research-setup](../skills/research-setup/SKILL.md) | Starting a project or adopting the kit in an existing one | Establishes the objective and project context. Adoption preserves the team's existing files and local conventions. |
-| [research-coordinate](../skills/research-coordinate/SKILL.md) | Optional. Talking to a specialist, delegating work or handing it over | Keeps the author in direct contact with the specialist and coordinates roles, scope and integration. |
+| [research-agents](../skills/research-agents/SKILL.md) | Optional. Talking to a specialist, delegating work or handing it over | Keeps the author in direct contact with the specialist and coordinates roles, scope and integration. |
 | [research-workspace](../skills/research-workspace/SKILL.md) | Finding earlier work, organizing private files, or updating the workspace index and notes | Recovers the current result, evidence and next step for each objective. |
-| [research-work](../skills/research-work/SKILL.md) | Developing theory, numerical experiments, code or exploratory plots | Checks the claimed observable against assumptions, relevant limits and numerical precision. |
+| [research-calculations](../skills/research-calculations/SKILL.md) | Developing theory, numerical experiments, code or exploratory plots | Checks the claimed observable against assumptions, relevant limits and numerical precision. |
 | [research-literature](../skills/research-literature/SKILL.md) | Searching prior work, testing novelty, checking citations or maintaining the bibliography | Connects claims to precise evidence, reconciles versions and identifies limits of the search. |
 | [research-figures](../skills/research-figures/SKILL.md) | Preparing shared notebook plots, manuscript or talk figures, or a requested FigWorks composition | Checks that the rendering communicates the underlying result at the intended size. |
 | [research-repository](../skills/research-repository/SKILL.md) | Promoting a result, integrating collaborators' changes, or preparing a code release | Makes an approved result reproducible from shared inputs and ties a release to the paper it accompanies. |
@@ -117,20 +117,20 @@ two tasks touch the same file.
 | [manuscript-preflight](../skills/manuscript-preflight/SKILL.md) | Auditing a manuscript before submission or rechecking corrections | Reviews the source, rendered paper, references, notation, and submission files. It can also audit a standalone LaTeX manuscript. |
 | [research-outreach](../skills/research-outreach/SKILL.md) | Preparing press material, a personal post, or a research blog article | Adapts the result and visuals to the audience while preserving distinctions such as what was predicted and what was measured. |
 
-For example, if a referee asks how the model was validated,
-`research-workspace` can locate the earlier study and its inputs. If the
-author already supplied the script and asked for a rerun, go straight to
-`research-work`, even if the script lives in `repository/`. If the authors
-decide to share a new check, `research-repository` guides its inclusion in
-the reproducible code. `research-manuscript` connects the answer to the
-revised paper and response letter.
+For example, if a referee asks how the model was validated, `research-workspace`
+can locate the earlier study and its inputs. If the author already supplied the
+script and asked for a rerun, go straight to `research-calculations`, even if
+the script lives in `repository/`. If the authors decide to share a new check,
+`research-repository` guides its inclusion in the reproducible code.
+`research-manuscript` connects the answer to the revised paper and response
+letter.
 
 The destination determines how much a plot needs. A diagnostic made while
-testing a model stays with `research-work`. Once intended for collaborators,
-the plot needs a reproducible run and a legibility check. A manuscript panel
-also needs inspection in its delivery format, even if its draft lives in
-`workspace/`. The figure skill leaves FigWorks-specific operations to the
-skill shipped with the installed library.
+testing a model stays with `research-calculations`. Once intended for
+collaborators, the plot needs a reproducible run and a legibility check. A
+manuscript panel also needs inspection in its delivery format, even if its draft
+lives in `workspace/`. The figure skill leaves FigWorks-specific operations to
+the skill shipped with the installed library.
 
 A citation check starts at the claim and the source. A novelty review expands
 to alternative terminology, related evidence and the closest earlier result.
@@ -150,27 +150,28 @@ continue from them alone. The kit adds no registry, background process or log
 per agent, which would duplicate these records and drift out of date.
 
 Working with several agents builds on the same files. It adds one skill,
-`research-coordinate`, which applies only when the author asks for it. Several
+`research-agents`, which applies only when the author asks for it. Several
 agents writing to the same record would cause conflicts and blur who decided
 what. Each worker therefore saves its result beside its work, and one
 coordinator updates the shared records and commits the private root. Handles
 such as `@figures` record responsibility and start nothing by themselves. This
 also works with ordinary conversations in a client that cannot launch other
-agents. [Work with specialists](assignments.md) explains how to use it.
+agents. [Work with specialists](specialists.md) explains how to use it.
 
 ## Why each project carries its own workflow
 
 Two skills have a reason to be available before a project adopts the kit.
 `research-setup` creates or adopts projects, and `manuscript-preflight` can
-review a paper independently. Installation registers those two centrally.
-Inside a project, a short block in `AGENTS.md` points to
-`.workflow/conventions.md`, which directs the agent to the relevant task skill.
-A release can reorganize the skills without rewriting each project's instructions.
+review a paper independently. Installation registers those two centrally. Inside
+a project, a short block in `AGENTS.md` points to
+`.research-workflow/conventions.md`, which directs the agent to the relevant
+task skill. A release can reorganize the skills without rewriting each project's
+instructions.
 
-By default, the project keeps a versioned snapshot in `.workflow/` that records
-its own revision. Two projects can therefore use different kit versions, and a
-collaborator can read the conventions that applied to a given revision. Updates
-replace kit-owned material. The project owns its science, environments, build
-settings, and lasting overrides in `AGENTS.md`. Keeping those decisions in
+By default, the project keeps a versioned snapshot in `.research-workflow/` that
+records its own revision. Two projects can therefore use different kit versions,
+and a collaborator can read the conventions that applied to a given revision.
+Updates replace kit-owned material. The project owns its science, environments,
+build settings, and lasting overrides in `AGENTS.md`. Keeping those decisions in
 version control makes them available to the next collaborator or agent,
 whichever client they use.
