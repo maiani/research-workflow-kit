@@ -20,7 +20,7 @@ spec = importlib.util.spec_from_file_location(
 )
 workflow = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(workflow)
-RESERVED = {".git", ".agents", ".codex", ".claude", ".aws"}
+RESERVED = {".git", ".agents", ".codex", ".claude", ".gemini", ".aws"}
 
 
 def git(path, *args):

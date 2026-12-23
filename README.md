@@ -36,7 +36,11 @@ can audit any LaTeX manuscript before submission. The default skill directory
 is `~/.agents/skills/`. Use
 `python research_workflow.py install --skills-dir PATH` for a different agent's
 configured skill directory; for Claude Code, that is
-`--skills-dir ~/.claude/skills`. The installer links both skills to this
+`--skills-dir ~/.claude/skills`. Gemini CLI reads `~/.agents/skills/`
+directly (or use `--skills-dir ~/.gemini/skills`); to have it load
+`AGENTS.md` instead of only `GEMINI.md`, set
+`"context": {"fileName": ["AGENTS.md", "GEMINI.md"]}` in its
+`settings.json`. The installer links both skills to this
 checkout: keep the checkout in place. It preserves existing installations and is
 safe to rerun. If links are unavailable, keep the complete kit checkout and ask
 the agent to read `skills/research-setup/SKILL.md` explicitly.

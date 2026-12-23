@@ -152,12 +152,14 @@ class InitializationTests(unittest.TestCase):
         (self.target / ".git").mkdir()
         (self.target / ".agents").mkdir()
         (self.target / ".claude").mkdir()
+        (self.target / ".gemini").mkdir()
         self.run_init("--rename-to", "renamed-project")
         self.assertFalse(self.target.exists())
         renamed = self.root / "renamed-project"
         self.assertTrue((renamed / ".git/HEAD").exists())
         self.assertTrue((renamed / ".agents").is_dir())
         self.assertTrue((renamed / ".claude").is_dir())
+        self.assertTrue((renamed / ".gemini").is_dir())
         # The private root is committed by default; nested repositories are not.
         self.git(renamed, "rev-parse", "--verify", "HEAD")
         self.assertFalse(self.git(renamed, "status", "--porcelain"))

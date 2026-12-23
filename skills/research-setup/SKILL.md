@@ -32,7 +32,7 @@ Use `--editable /path/to/checkout` only for an explicitly designated pilot.
 ## New projects
 
 Confirm the intended directory. Require it to be empty, except for empty
-reserved `.git`, `.agents`, `.codex`, `.claude`, and `.aws` directories. For a
+reserved `.git`, `.agents`, `.codex`, `.claude`, `.gemini`, and `.aws` directories. For a
 populated project, use adoption instead of copying a scaffold over it.
 
 Derive a lowercase kebab-case slug from the directory name. Collect the missing
