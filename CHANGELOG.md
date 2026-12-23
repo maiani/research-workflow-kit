@@ -23,6 +23,12 @@ installed version, and `update` stops without changing anything. To stay on
    [migration from 3.4](#migration-from-34).
 
 For an editable pilot, run `migrate` from the checkout it is linked to.
+Pilots from 3.4 and earlier retain their original `workflow.json` for review.
+Migration stops before installation if the pilot contains unexpected files
+or links, or if the workflow block in `AGENTS.md` has missing, duplicated
+or reversed markers. Preserve local files outside `.workflow/` and repair
+the reported problem before retrying. If the block is entirely absent,
+migration adds it.
 
 ### Changes
 
@@ -54,6 +60,8 @@ For an editable pilot, run `migrate` from the checkout it is linked to.
   asks to delegate, assign or hand over work. It uses available session
   controls or prepares a handoff from project files. During delegated work, the
   coordinator alone updates the project records and commits the private root.
+  Addressing a role directly keeps the conversation here, even when another
+  worker has that role. Ask to enter its session or delegate to it explicitly.
 - On request, handles beside workspace index links record which role is
   responsible, `add agent-roles` creates a private `agent-roles.md` roster, and
   a private role profile can carry preferences between projects. None of these

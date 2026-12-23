@@ -585,6 +585,83 @@ class WorkflowTests(unittest.TestCase):
                     "Up to date", launch("update", "--dry-run", "--to", current).stdout
                 )
 
+    def test_migrate_refuses_malformed_instructions_before_installing(self):
+        self.run_cli("adopt")
+        old = self.project / ".workflow"
+        (self.project / workflow.FOLDER).rename(old)
+        agents = self.project / "AGENTS.md"
+        block = workflow.BLOCK.replace(workflow.FOLDER, ".workflow")
+        for malformed in (
+            block.replace(workflow.END, ""),
+            block.replace(workflow.BEGIN, ""),
+            workflow.END + "\n" + workflow.BEGIN,
+            block + "\n" + block,
+            workflow.BEGIN + "\n" + block,
+        ):
+            with self.subTest(block=malformed):
+                original = ("# Local rules\r\n" + malformed).encode()
+                agents.write_bytes(original)
+                self.assertIn("AGENTS.md", self.run_cli("migrate", ok=False).stderr)
+                self.assertEqual(agents.read_bytes(), original)
+                self.assertTrue((old / "conventions.md").is_file())
+                self.assertFalse((self.project / workflow.FOLDER).exists())
+
+        # A project without any block still gets one on migration.
+        agents.write_text("# Local rules\n")
+        self.run_cli("migrate")
+        self.assertIn(workflow.BLOCK, agents.read_text())
+        self.assertTrue(agents.read_text().startswith("# Local rules\n"))
+
+    def test_migrate_refuses_unmanaged_editable_entries(self):
+        for name in ("local-note.md", "notes", "skills", "LICENSE"):
+            with self.subTest(entry=name):
+                self.project = self.base / f"pilot-{name}"
+                self.project.mkdir()
+                self.run_cli("adopt", "--editable", str(SKILL))
+                old = self.project / ".workflow"
+                (self.project / workflow.FOLDER).rename(old)
+                agents = self.project / "AGENTS.md"
+                original = workflow.BLOCK.replace(workflow.FOLDER, ".workflow")
+                agents.write_text(original)
+                path = old / name
+                if path.is_symlink():
+                    path.unlink()
+                if name == "notes":
+                    path.mkdir()
+                    (path / "local.md").write_text("Local work")
+                elif name == "LICENSE":
+                    path.symlink_to(agents)
+                else:
+                    path.write_text("Local work")
+                self.assertIn(name, self.run_cli("migrate", ok=False).stderr)
+                self.assertFalse((self.project / workflow.FOLDER).exists())
+                self.assertEqual(agents.read_text(), original)
+                if name == "notes":
+                    self.assertEqual((path / "local.md").read_text(), "Local work")
+                elif name == "LICENSE":
+                    self.assertEqual(path.readlink(), agents)
+                else:
+                    self.assertEqual(path.read_text(), "Local work")
+
+    def test_migrate_early_editable_pilot_with_root_metadata(self):
+        # Before 3.5 the editable flag lived only in workflow.json. Earlier
+        # launcher and scaffold links can dangle after the checkout changes.
+        old = self.project / ".workflow"
+        old.mkdir()
+        for name in ("conventions.md", "tools", "workflow.py", "scaffold"):
+            (old / name).symlink_to(SKILL / name)
+        metadata = self.project / "workflow.json"
+        original = '{"mode": "editable", "title": "Original"}'
+        metadata.write_text(original)
+        self.run_cli("migrate")
+        self.assertFalse(old.exists())
+        self.assertEqual(self.state()["mode"], "editable")
+        self.assertEqual(
+            (self.project / workflow.FOLDER / "workflow.py").resolve(),
+            SKILL / "research_workflow.py",
+        )
+        self.assertEqual(metadata.read_text(), original)
+
     def test_migrate_editable_pilot_keeps_its_checkout(self):
         kit = self.base / "kit"
         shutil.copytree(

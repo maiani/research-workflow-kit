@@ -18,12 +18,16 @@ objective.
 > @figures, work with me here on the main result figure. Which panel would you
 > simplify first? Don't change the files yet.
 
-The agent takes the role in that conversation, reads the relevant note and
-sources, and answers you there. Follow up with “Try the second layout, keeping
-the data fixed” without repeating the name. You can do the same partway through
-a conversation. The agent takes the role itself and launches another agent only
-when you ask it to delegate. If a specialist is already working on the same
-task, your message is relayed to it instead.
+The agent reads the relevant note and sources and answers here, even if a
+different session already has the role. Follow up with “Try the second
+layout, keeping the data fixed” without repeating the name. You can also
+switch roles partway through a conversation.
+
+| What you say | Who answers |
+| --- | --- |
+| “Work with me here as @figures” or “@figures, what do you think?” | The current conversation takes the role. It starts no worker and sends no message. |
+| “Let me talk to @figures” | The coordinator helps you enter the existing conversation when possible. |
+| “Ask @figures to compare these layouts” | The coordinator delegates the task, reusing a matching worker when available. |
 
 ## Delegate work
 
@@ -38,7 +42,7 @@ reach a worker depends on the client you use.
 | Your client allows | How you reach the specialist |
 | --- | --- |
 | Opening a worker's conversation | The coordinator gives you its label or link, and you talk there. |
-| Only messages between agents | The coordinator relays your messages and says so. For direct dialogue, it prepares a handoff to a conversation you control. |
+| Only messages between agents | The coordinator labels delegated messages as relays. For direct dialogue, it prepares a handoff to a conversation you control. |
 | Only ordinary conversations | Ask for the role in the current chat, or paste a handoff into another one. |
 
 A handoff can be short. Paste something like this into a new chat opened in the

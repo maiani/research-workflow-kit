@@ -346,7 +346,10 @@ def describe(root, title, authors):
 def ownership_problem(root, folder=FOLDER):
     """Why an update would refuse to replace the kit's folder, or None."""
     package = root / folder
-    if package.is_symlink() or state(root, folder).get("mode") == "editable":
+    # A legacy workflow.json describes the old folder, not a fresh destination.
+    if package.is_symlink() or (
+        package.exists() and state(root, folder).get("mode") == "editable"
+    ):
         return "Editable installation: manage the development checkout separately."
     if package.exists():
         metadata = read_json(package / "installed.json")
@@ -452,6 +455,48 @@ def install(
         attach(root)
 
 
+def editable_entries(old):
+    """Only kit links and the 3.5 manifest may be removed from an editable pilot."""
+    targets = package_files(PACKAGE)
+    # Early 3.x linked scaffold/ and the original launcher, now possibly dangling.
+    targets["scaffold"] = PACKAGE / "scaffold"
+    entries = list(old.iterdir())
+    for path in entries:
+        if path.is_symlink():
+            target = old / path.readlink()
+            if target == targets.get(path.name):
+                continue
+            if path.name == "workflow.py" and target == PACKAGE / "workflow.py":
+                continue
+        elif (
+            path.name == INSTALLED.name
+            and path.is_file()
+            and read_json(path).get("mode") == "editable"
+        ):
+            continue
+        raise ValueError(
+            f"Unexpected editable entry {path}. Preserve it outside {LEGACY}/ "
+            "before migrating."
+        )
+    return entries
+
+
+def migrated_instructions(path):
+    """Validate the block before installation and preserve bytes outside it."""
+    text = path.read_bytes().decode("utf-8") if path.exists() else ""
+    if BEGIN not in text and END not in text:
+        return None  # install() will attach a new block.
+    before, _, rest = text.partition(BEGIN)
+    block, end, after = rest.partition(END)
+    if not end or text.count(BEGIN) != 1 or text.count(END) != 1:
+        raise ValueError(
+            "Malformed research workflow block in AGENTS.md. Restore a single "
+            "BEGIN and END pair in order before migrating."
+        )
+    block = re.sub(r"(?<![\w-])\.workflow\b", FOLDER, block)
+    return (before + BEGIN + block + END + after).encode("utf-8")
+
+
 def migrate(root):
     """Replace a project's `.workflow/` from before 4.0 with this kit in FOLDER.
 
@@ -471,20 +516,19 @@ def migrate(root):
         raise ValueError("This pilot follows another checkout; run migrate from there.")
     if not editable and (problem := ownership_problem(root, LEGACY)):
         raise ValueError(problem)
-    install(
-        root, origin=record.get("source", DEFAULT_SOURCE), editable=editable
-    )  # Also adds the AGENTS.md block if the project has none.
-    # Work on bytes so line endings outside the block stay as written.
+    entries = editable_entries(old) if editable and not old.is_symlink() else []
     path = root / "AGENTS.md"
-    before, begin, rest = path.read_bytes().decode("utf-8").partition(BEGIN)
-    block, end, after = rest.partition(END)
-    if end:
-        block = re.sub(r"(?<![\w-])\.workflow\b", FOLDER, block)
-    text = before + begin + block + end + after
-    path.write_bytes(text.encode("utf-8"))
-    # Only now is the old snapshot redundant. Editable folders hold links, not files.
+    instructions = migrated_instructions(path)
+    install(root, origin=record.get("source", DEFAULT_SOURCE), editable=editable)
+    if instructions is not None:
+        path.write_bytes(instructions)
     if old.is_symlink():
         old.unlink()
+    elif editable:
+        # Never recursively delete an editable folder, even if a new file appeared.
+        for entry in entries:
+            entry.unlink()
+        old.rmdir()
     else:
         shutil.rmtree(old)
     print(f"Moved the kit from {LEGACY}/ to {FOLDER}/; nothing staged or committed.")

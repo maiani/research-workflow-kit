@@ -18,16 +18,16 @@ agents unless the author asks for them.
   Answer the author directly. The same applies to a direct address like
   “@figures, how could we simplify this panel?”, in a fresh or ongoing
   conversation. Stay in the role for follow-ups until the author changes it.
-  Do not spawn a copy or route replies through a coordinator. Launch a worker
-  only when the author asks to delegate. If one is already running in that
-  role for the same work, relay the message to it instead.
+  Answer here even if another session has the same role. Do not launch a
+  worker or relay the message. Before editing files that another session
+  owns, confirm it has stopped or handed them over.
 - **Let me talk to @name.** Find the matching conversation. Open it if
   supported, or tell the author how to select it using its actual label.
   If there is no match and a new conversation is requested, start one the
   author can enter. A request to talk grants no editing scope by itself.
-- **Ask @name to do a task.** Delegate the specified work. Label any
-  forwarded message as a relay. Preserve the wording of questions and
-  corrections.
+- **Ask @name to do a task.** Delegate the specified work. Reuse a matching
+  worker when available. Label any forwarded message as a relay and preserve
+  the wording of questions and corrections.
 - **Which agents do we have?** Read the roster, including unassigned agents. For
   current assignments, consult the workspace index. For live sessions, check
   the available session controls. A listing is read-only.

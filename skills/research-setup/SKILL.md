@@ -42,11 +42,13 @@ from its root:
 python <kit-root>/research_workflow.py migrate
 ```
 
-It replaces `.workflow/` with `.research-workflow/`, updates the paths in the
-kit's `AGENTS.md` block, and refuses if the old snapshot has local edits. Review
-the lines it lists. Update instructions and overrides that still apply, and
-leave journal entries as written. Follow the "Migration" sections of the kit's
-CHANGELOG.md from the project's previous version on.
+It replaces `.workflow/` with `.research-workflow/` and updates the paths in
+the kit's `AGENTS.md` block. Migration refuses local snapshot edits, unexpected
+entries in editable pilots and malformed block markers. Preserve local work
+and resolve the reported problem before retrying. Review the lines it lists.
+Update instructions and overrides that still apply, and leave journal entries
+as written. Follow the "Migration" sections of the kit's CHANGELOG.md from
+the project's previous version on.
 
 ## New projects
 

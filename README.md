@@ -99,7 +99,9 @@ To talk to a specialist, address the role in any conversation in the project.
 > before editing anything.
 
 Continue in that conversation without repeating the name. The handle is
-ordinary text. “Be my figure specialist in this chat” works too.
+ordinary text. “Be my figure specialist in this chat” works too. To reach
+an existing session, say “Let me talk to @figures.” To delegate a task,
+say “Ask @figures to compare these layouts.”
 
 To split the work between agents, ask for it.
 
