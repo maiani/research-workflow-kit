@@ -4,7 +4,7 @@ Portable skills and project conventions for the full lifecycle of AI-assisted sc
 
 ![Project index. The sidebar shows research-setup, workflow conventions, the project record, and the optional research-agents skill for delegating at any stage. Private work uses research-workspace, research-calculations and research-literature in workspace/. Shared code uses research-repository in repository/. The paper and referee replies use research-manuscript and manuscript-preflight in manuscript/. Talks use research-slides in slides/. Shared code, papers and talks also use research-figures. Press and blog drafts use research-outreach in outreach/.](docs/project-index.svg)
 
-Install the kit once, then start a project or adopt it in an existing one.
+Clone the kit once, then start a project or adopt it in an existing one.
 Each project keeps its own version of the skills. Your agent follows the skill
 for the task at hand, so a referee’s question can take you back to a calculation
 and then into the response letter. [How the workflow fits together](docs/design.md)
@@ -16,57 +16,36 @@ talk to named roles such as `@figures`, delegate tasks and keep one shared
 project record. It uses whatever agent sessions your client offers and adds no
 service of its own.
 
-## Install once with your agent
-
-Give your agent this request:
-
-> Install the research workflow from
-> <https://github.com/maiani/research-workflow-kit> on this computer. Read its
-> README, reuse an existing checkout if present, and register its skills for
-> my agent. Do not initialize or modify any research project yet.
-
-The agent needs local file and command access, Python 3.11+, Git, and access to
-that repository. No uv, virtual environment, or scientific packages are needed
-to install, initialize, or adopt the workflow.
-
-For agents carrying out installation, clone once into a persistent location,
-then run the top-level entry point:
-
-```sh
-git clone https://github.com/maiani/research-workflow-kit.git \
-  "$HOME/.local/share/research-workflow"
-python "$HOME/.local/share/research-workflow/research_workflow.py" install
-```
-
-The installer registers `research-setup` and `manuscript-preflight`. The latter
-can audit any LaTeX manuscript before submission. The default skill directory
-is `~/.agents/skills/`. Use
-`python research_workflow.py install --skills-dir PATH` for a different agent's
-configured skill directory; for Claude Code, that is
-`--skills-dir ~/.claude/skills`. Gemini CLI reads `~/.agents/skills/`
-directly (or use `--skills-dir ~/.gemini/skills`); to have it load
-`AGENTS.md` instead of only `GEMINI.md`, set
-`"context": {"fileName": ["AGENTS.md", "GEMINI.md"]}` in its
-`settings.json`. The installer links both skills to this
-checkout: keep the checkout in place. It preserves existing installations and is
-safe to rerun. If links are unavailable, keep the complete kit checkout and ask
-the agent to read `skills/research-setup/SKILL.md` explicitly.
-
-## Ask your agent to use it
+## Start with your agent
 
 Open the intended project folder in your agent and say:
 
-> Use research-setup to start a research project here. My objective is …
+> Start a research project here with the research workflow kit. Clone
+> <https://github.com/maiani/research-workflow-kit> to
+> `~/.local/share/research-workflow`, or reuse an existing checkout, then
+> follow its `skills/research-setup/SKILL.md`. My objective is …
 
 For an existing project:
 
-> Use research-setup to adopt the workflow here. Preserve my files and local
+> Adopt the research workflow kit here. Clone
+> <https://github.com/maiani/research-workflow-kit> to
+> `~/.local/share/research-workflow`, or reuse an existing checkout, then
+> follow its `skills/research-setup/SKILL.md`. Preserve my files and local
 > conventions. Do not stage or commit anything.
 
-The agent gathers only missing context and runs setup or adoption. In later
-sessions, ask for the research work normally: the project's AGENTS.md sends the
-agent to `.research-workflow/conventions.md`, which names the skill for each
-task.
+The agent needs local file and command access, Python 3.11+, Git, and access to
+that repository. No uv, virtual environment, or scientific packages are needed.
+Keep the checkout outside your projects. You can reuse it to set up the next
+one.
+
+The agent gathers only missing context and runs setup or adoption. The project
+then has its own copy of the kit, and nothing is added to your agent's settings
+or skill directory. In later sessions, ask for the research work normally: the
+project's AGENTS.md sends the agent to `.research-workflow/conventions.md`,
+which names the skill for each task.
+
+To audit a LaTeX paper that is not in a workflow project, ask your agent to
+follow `skills/manuscript-preflight/SKILL.md` in the checkout.
 
 ## Resume work in the private workspace
 
@@ -148,20 +127,35 @@ python .research-workflow/workflow.py add outreach      # project-root outreach/
 python .research-workflow/workflow.py add slides --edition 2027-03-12-seminar
 ```
 
-For a second paper or codebase, give it a name. The first one keeps its folder:
+Choose a folder name for a first or additional paper, codebase or dataset.
+Existing folders keep their names.
 
 ```sh
-python .research-workflow/workflow.py add manuscript --name methods    # manuscript-methods/
-python .research-workflow/workflow.py add repository --name solver     # repository-solver/
-python .research-workflow/workflow.py add response --name methods      # referee response for that paper
+python .research-workflow/workflow.py add manuscript --name methods
+python .research-workflow/workflow.py add repository --name solver
+python .research-workflow/workflow.py add repository --name measurements --data-only
 ```
 
-To use a checkout you already have, such as a codebase shared between projects
-or an Overleaf clone, link it instead. The checkout's files stay as they are:
+Record custom folders in the project layout in `AGENTS.md`. For example,
+
+| Path | Contents | Git repository | Visibility |
+| --- | --- | --- | --- |
+| `methods/` | Manuscript — methods paper | nested | Co-authors |
+| `solver/` | Repository — simulation code | nested | Collaborators |
+| `measurements/` | Repository — experimental data | nested | Collaborators |
+
+The response command checks the manuscript entry before writing to `methods/`.
 
 ```sh
-python .research-workflow/workflow.py add repository --name solver --link ~/code/solver
-python .research-workflow/workflow.py add manuscript --link ~/papers/letter
+python .research-workflow/workflow.py add response --name methods
+```
+
+To use an existing checkout, link it without changing its files. Substitute
+the paths to your own checkouts.
+
+```sh
+python .research-workflow/workflow.py add repository --name library --link ~/code/library
+python .research-workflow/workflow.py add manuscript --name letter --link ~/papers/letter
 ```
 
 [Several papers and codebases](docs/design.md#several-papers-and-codebases)
@@ -205,7 +199,7 @@ replaces.
 
 ```text
 skills/
-  research-setup/        start or adopt a project (installed globally)
+  research-setup/        start or adopt a project
   research-agents/       optional: specialist conversations, delegation, handoffs
   research-workspace/    find, resume, and organize private work
   research-calculations/ theory, calculations, code, and exploratory plots
@@ -215,11 +209,11 @@ skills/
   research-manuscript/   manuscript and referee responses
   research-slides/       scientific talks, slide revisions, and backup material
   research-outreach/     press packages, personal social posts, and blog posts
-  manuscript-preflight/  pre-submission audits (installed globally; works anywhere)
+  manuscript-preflight/  pre-submission audits (also for papers outside projects)
 conventions.md           shared rules and routing to the skills
 tools/                   the kit's Python commands
 templates/               project files for `init` and optional components for `add`
-research_workflow.py     install, init, adopt, migrate, and project commands
+research_workflow.py     init, adopt, migrate, and project commands
 ```
 
 ### How the commands fit together
@@ -229,7 +223,6 @@ as `.research-workflow/workflow.py`.
 
 | When you run | Where the work happens |
 | --- | --- |
-| `install` | The [launcher](research_workflow.py) links the two central skills into the agent's skill directory. |
 | `init` | The [initializer](tools/init_project.py) renders the scaffold, installs the kit into it, and prepares any requested components in a temporary directory. It copies the prepared project into the target before making initial commits. |
 | `adopt` | The [project manager](tools/workflow.py) attaches the kit to the current directory and records project metadata for later commands. |
 | `add`, `status`, `update` | From an attached project's root, the launcher delegates to that project's copy of the manager. This keeps command behavior tied to the installed revision. |

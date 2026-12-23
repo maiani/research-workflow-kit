@@ -56,16 +56,26 @@ migration adds it.
 - Use `research-literature` for prior work, novelty, citation checks and
   bibliography maintenance. It covers Pynakes and manual BibTeX workflows.
 - A project can have several manuscripts and repositories. `add manuscript` and
-  `add repository` take `--name`, which creates `manuscript-<name>/` or
-  `repository-<name>/` beside the existing folder, and `add response --name`
-  selects the paper it answers. Projects with one of each need no change. The
-  conventions describe how `project.md` records each paper.
+  `add repository` take a folder name with `--name`. For custom names,
+  `add response` checks the manuscript entry in the layout table in `AGENTS.md`.
+  Only projects with several papers or repositories need to group their
+  metadata in `project.md`.
 - A manuscript or repository can be a symbolic link to a checkout elsewhere.
   `add manuscript --link PATH` and `add repository --link PATH` create one
   without changing the checkout. New projects exclude `/manuscript` and
   `/repository` without a trailing slash, because Git would otherwise track the
   link. In an existing project, `add --link` adds the right line. If you already
   made a link by hand, remove the slash from its line in the root `.gitignore`.
+- Use `add repository --data-only` to start a dataset with a README. In code
+  repositories, generated `data/`, `figures/` and `validation/` directories
+  are ignored only at the root. Check older ignore rules for missing inputs.
+- Removed the `install` command. Projects carry their own skills, so nothing
+  needs to be installed globally. To start or adopt a project, ask your agent to
+  follow `skills/research-setup/SKILL.md` in a checkout of the kit. You can
+  delete the `research-setup` and `manuscript-preflight` links that earlier
+  versions made in your agent's skill directory.
+- `manuscript-preflight` read from outside a project hands over to the project's
+  pinned copy.
 - Working with several agents is optional. Agents work alone by default and use
   the new `research-agents` skill only when the author addresses a role or
   asks to delegate, assign or hand over work. It uses available session

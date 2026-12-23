@@ -12,12 +12,12 @@
 | `bibliography/` | `{{ PROJECT_SLUG }}.bib`, a superset of every manuscript's references | root | Private |
 | `outreach/` | Optional press packages, personal posts, blog drafts, and shared visuals | root | Private |
 | `slides/` | Optional research talk, brief, and sources for its claims | root | Private |
-| `repository/` | Promoted, reproducible code and accompanying material | nested `{{ PROJECT_SLUG }}-repository` | Collaborators; public on release |
-| `manuscript/` | Authoritative manuscript source; an `overleaf` remote is authoritative | nested `{{ PROJECT_SLUG }}-manuscript` | Co-authors; public on submission |
+| `repository/` | Repository — shared code, data and accompanying material | nested `{{ PROJECT_SLUG }}-repository` | Collaborators; public on release |
+| `manuscript/` | Manuscript — authoritative source; an `overleaf` remote is authoritative | nested `{{ PROJECT_SLUG }}-manuscript` | Co-authors; public on submission |
 
-The private root repository is `{{ PROJECT_SLUG }}`. Add a row for each further
-`manuscript-<name>/` or `repository-<name>/`. For a folder that links to a
-checkout elsewhere, give the checkout's remote.
+The private root repository is `{{ PROJECT_SLUG }}`. For custom folders, start the
+Contents cell with `Manuscript` or `Repository` as above. Give the remote for
+each linked checkout.
 
 ## Project-specific instructions
 

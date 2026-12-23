@@ -1,6 +1,6 @@
 ---
 name: research-repository
-description: Promote approved research code to the project's shared repository, organize and document it for collaborators, and prepare authorized codebase releases.
+description: Promote approved research code and data to the project's shared repository, organize and document it for collaborators, and prepare authorized releases.
 ---
 
 # Research Repository
@@ -32,6 +32,7 @@ analytics/      self-contained checks of the paper's closed forms
 notebooks/      exploration notebooks that import the package
 tests/          model and calculation tests
 figures.json    figure number → stem, scripts, and manuscript filename
+inputs/         data the code cannot regenerate, tracked by Git
 data/ figures/  generated outputs, ignored by Git
 ```
 
@@ -53,23 +54,29 @@ data/ figures/  generated outputs, ignored by Git
 - For a cache, record the generating code version and how to rebuild or
   invalidate it; a cache must not be the only source of a result.
 
+## Data
+
+- Preserve original inputs and apply corrections in code. Document origin,
+  format, units and license. Check sharing permissions before adding files.
+- For externally hosted inputs, give retrieval instructions, a version and a
+  checksum. Verify the checksum when loading the data.
+- For a dataset alone, `add repository --data-only` starts with a README.
+  Document how to interpret and cite the data. Skip code-specific setup and
+  release steps.
+
 ## Several papers or repositories
 
-- When one repository serves several papers, share the model package. Give each
-  paper a subfolder named after its manuscript folder in `compute/`, `plots/`,
-  `data/`, and `figures/`, and group `figures.json` the same way: two papers can
-  both have a Figure 1. Let `reproduce` run a single paper. Leave the layout of
-  an already released paper in place.
-- Before changing shared code that an earlier paper relies on, rerun that
-  paper's checks and record any change in its results. Its readers use the
-  release that accompanies it. Start release tags with the paper's name, as in
-  `letter-v1.0`, once releases cover different papers.
+- Make it clear which scripts, inputs, figures and releases support each paper.
+  Each paper's results should be reproducible independently, even when figure
+  numbers overlap. Preserve existing release layouts.
+- When shared code changes, check affected results against the earlier paper's
+  release and record discrepancies.
 - Define a model in one repository. Another that needs it declares it as a
   dependency. A local editable install is fine during development; a release
   pins a commit or version its readers can obtain. Never import through a
   neighbouring folder or a link, which exist only in this project.
 - To use a codebase that already has a checkout, run
-  `python .research-workflow/workflow.py add repository --name <name> --link PATH`.
+  `python .research-workflow/workflow.py add repository --name solver --link PATH`.
   Keep its layout, tools, and release practice.
 
 ## Collaborate

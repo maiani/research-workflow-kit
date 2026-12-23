@@ -48,14 +48,16 @@ paper's own entry under `manuscripts`.
 
 ## Several papers in one project
 
-- For a separate paper, run `add manuscript --name <name>`, which creates
-  `manuscript-<name>/`. Ask which paper to edit if the target is unclear.
+- For a separate paper, choose a folder with `add manuscript --name methods`
+  or a similar name. In the project layout in `AGENTS.md`, start its Contents
+  cell with `Manuscript` so `add response --name methods` can identify it.
 - Keep each paper's sources self-contained, including the figures, macros, and
   bibliography it uses. Co-authors, Overleaf, and arXiv receive only that folder.
 - Keep notation and shared numerical values consistent between companion papers,
   or state the difference. When a shared result changes, list every paper that
   uses it and its stage; the authors decide how to correct a submitted one.
-- Cite a companion paper where relevant and explain its contribution. Flag text, figures, or claims that appear in both.
+- Cite a companion paper where relevant and explain its contribution. Flag text,
+  figures, or claims that appear in both.
 
 ## Revisions and referee reports
 

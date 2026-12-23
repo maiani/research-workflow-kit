@@ -102,32 +102,8 @@ class WorkflowTests(unittest.TestCase):
             revisions.append(self.git(repo, "rev-parse", "HEAD"))
         return repo, revisions
 
-    def test_system_install_and_project_adoption(self):
+    def test_adoption_from_checkout(self):
         entry = SKILL / "research_workflow.py"
-        skills = self.base / "system-skills"
-        command = [sys.executable, str(entry), "install", "--skills-dir", str(skills)]
-        for _ in range(2):
-            subprocess.run(command, check=True, capture_output=True)
-        central = ["manuscript-preflight", "research-setup"]
-        self.assertEqual(sorted(path.name for path in skills.iterdir()), central)
-        for name in central:
-            self.assertEqual(
-                (skills / name).resolve(), (SKILL / "skills" / name).resolve()
-            )
-        installed = skills / "research-setup"
-        installed.unlink()
-        installed.mkdir()
-        (installed / "SKILL.md").write_text("User-owned skill")
-        (skills / "manuscript-preflight").unlink()
-        result = subprocess.run(command, capture_output=True, text=True)
-        self.assertNotEqual(result.returncode, 0)
-        self.assertIn("Preserving existing skills", result.stderr)
-        self.assertEqual((installed / "SKILL.md").read_text(), "User-owned skill")
-        # A preserved skill does not block linking the others.
-        self.assertEqual(
-            (skills / "manuscript-preflight").resolve(),
-            (SKILL / "skills/manuscript-preflight").resolve(),
-        )
         subprocess.run(
             [sys.executable, str(entry), "adopt"],
             cwd=self.project,
@@ -239,28 +215,30 @@ class WorkflowTests(unittest.TestCase):
         self.run_cli("add", "repository")
         first = self.project / "manuscript/.latexmkrc"
         original = first.read_bytes()
-        for component in ["manuscript", "repository"]:
-            output = self.run_cli("add", component, "--name", "methods").stdout
-            self.assertIn(f"Record {component}-methods", output)
-            folder = self.project / f"{component}-methods"
+        for component, name in [("manuscript", "Paper_2"), ("repository", "solver")]:
+            output = self.run_cli("add", component, "--name", name).stdout
+            # The name alone does not say which role the folder has.
+            self.assertIn(f"Record {name}/ as a {component}", output)
+            folder = self.project / name
             self.assertEqual(
                 self.git(folder, "rev-parse", "--show-toplevel"), str(folder)
             )
-            self.run_cli("add", component, "--name", "methods", ok=False)
+            for other in ["manuscript", "repository"]:
+                self.run_cli("add", other, "--name", name, ok=False)
         # Adding a second never touches the first, and their names stay distinct.
         self.assertEqual(first.read_bytes(), original)
         self.assertIn("'paper.tex'", first.read_text())
         self.assertIn(
-            "'paper-methods.tex'",
-            (self.project / "manuscript-methods/.latexmkrc").read_text(),
+            "'paper-Paper_2.tex'",
+            (self.project / "Paper_2/.latexmkrc").read_text(),
         )
         packages = [
             tomllib.loads((self.project / folder / "pyproject.toml").read_text())
-            for folder in ["repository", "repository-methods"]
+            for folder in ["repository", "solver"]
         ]
         self.assertEqual(
             [package["project"]["name"] for package in packages],
-            ["paper", "paper-methods"],
+            ["paper", "paper-solver"],
         )
         # The private root ignores every nested repository.
         self.assertEqual(
@@ -269,31 +247,104 @@ class WorkflowTests(unittest.TestCase):
                 "*.log",
                 "/manuscript",
                 "/repository",
-                "/manuscript-methods",
-                "/repository-methods",
+                "/Paper_2",
+                "/solver",
             ],
         )
-        self.run_cli("add", "response", "--name", "methods")
-        self.assertTrue(
-            (self.project / "manuscript-methods/submission/response.tex").is_file()
-        )
+        with (self.project / "AGENTS.md").open("a") as layout:
+            layout.write("\n| `Paper_2/` | Manuscript — methods | nested | Authors |\n")
+        self.run_cli("add", "response", "--name", "Paper_2")
+        self.assertTrue((self.project / "Paper_2/submission/response.tex").is_file())
         self.assertFalse((self.project / "manuscript/submission").exists())
+        # The default folder can also be named explicitly.
+        self.run_cli("add", "response", "--name", "manuscript")
+        self.assertTrue((self.project / "manuscript/submission/response.tex").is_file())
 
     def test_named_manuscripts_need_no_unnamed_one(self):
         self.run_cli("adopt")
         error = self.run_cli("add", "response", ok=False).stderr
         self.assertIn("Set up the authoritative manuscript", error)
-        self.run_cli("add", "manuscript", "--name", "letter")
+        self.run_cli("add", "manuscript", "--name", "paper-2")
         self.assertFalse((self.project / "manuscript").exists())
+        with (self.project / "AGENTS.md").open("a") as layout:
+            layout.write("\n| paper-2/ | Manuscript | nested | Authors |\n")
         # A response is never placed by guessing, even with a single candidate.
         error = self.run_cli("add", "response", ok=False).stderr
-        self.assertIn("Found manuscript-letter; select one with --name", error)
+        self.assertIn("Manuscripts here: paper-2. Select the paper with --name", error)
         self.run_cli("add", "response", "--name", "other", ok=False)
-        self.assertFalse((self.project / "manuscript-other").exists())
-        for name in ["Letter", "../letter", "a_b", "-a", ""]:
+        self.assertFalse((self.project / "other").exists())
+        before = sorted(self.project.iterdir())
+        for name in ["../letter", "a/b", "a b", "-a", ".a", "a.", "*", ""]:
             self.run_cli("add", "manuscript", f"--name={name}", ok=False)
+        # Folders with a fixed meaning stay free, even before they exist.
+        for name in ["workspace", "Slides", "outreach", "journal", "bibliography"]:
+            self.run_cli("add", "manuscript", "--name", name, ok=False)
+        self.run_cli("add", "manuscript", "--name", "repository", ok=False)
+        self.run_cli("add", "repository", "--name", "manuscript", ok=False)
+        self.assertEqual(sorted(self.project.iterdir()), before)
         for component in ["slides", "outreach", "agent-roles"]:
-            self.run_cli("add", component, "--name", "letter", ok=False)
+            self.run_cli("add", component, "--name", "paper-2", ok=False)
+
+    def test_response_requires_a_manuscript(self):
+        self.run_cli("adopt", "--title", "Paper", "--author", "A. Author")
+        self.run_cli("add", "repository", "--name", "solver")
+        self.run_cli("add", "response", "--name", "solver", ok=False)
+        with (self.project / "AGENTS.md").open("a") as layout:
+            layout.write(
+                "\n| `solver/` | Repository with manuscript data | nested | Team |\n"
+            )
+        self.run_cli("add", "response", "--name", "solver", ok=False)
+        self.assertFalse((self.project / "solver/submission").exists())
+
+        source = self.base / "source"
+        source.mkdir()
+        self.git(source, "init")
+        self.run_cli("add", "manuscript", "--name", "letter", "--link", str(source))
+        with (self.project / "AGENTS.md").open("a") as layout:
+            layout.write("| `letter/` | Manuscript | linked | Authors |\n")
+        self.run_cli("add", "response", "--name", "letter")
+        self.assertTrue((source / "submission/response.tex").is_file())
+
+    def test_data_only_repository(self):
+        self.run_cli("adopt")
+        launcher = self.project / ".research-workflow/workflow.py"
+        subprocess.run(
+            [
+                sys.executable,
+                str(launcher),
+                "add",
+                "repository",
+                "--name",
+                "measurements",
+                "--data-only",
+            ],
+            cwd=self.project,
+            env=self.env,
+            check=True,
+            capture_output=True,
+        )
+        repo = self.project / "measurements"
+        self.assertEqual({p.name for p in repo.iterdir()}, {".git", "README.md"})
+        self.assertEqual(self.git(repo, "rev-parse", "--show-toplevel"), str(repo))
+        self.assertIn("/measurements", (self.project / ".gitignore").read_text())
+        self.run_cli("add", "manuscript", "--data-only", ok=False)
+        self.run_cli("add", "repository", "--link", str(repo), "--data-only", ok=False)
+
+    def test_repository_ignores_only_generated_data(self):
+        self.run_cli("adopt", "--title", "Project", "--author", "A. Author")
+        self.run_cli("add", "repository")
+        repository = self.project / "repository"
+        generated = ["data/run.csv", "figures/run.csv", "validation/run.csv"]
+        inputs = ["inputs/run.csv", *(f"inputs/{path}" for path in generated)]
+        for name in generated + inputs:
+            (repository / name).parent.mkdir(parents=True, exist_ok=True)
+            (repository / name).write_text("1\n")
+        self.git(repository, "add", "-A")
+        tracked = self.git(repository, "ls-files").splitlines()
+        for name in generated:
+            self.assertNotIn(name, tracked)
+        for name in inputs:
+            self.assertIn(name, tracked)
 
     def test_linked_checkouts(self):
         self.run_cli("adopt", "--author", "A. Author")
@@ -311,7 +362,7 @@ class WorkflowTests(unittest.TestCase):
         self.run_cli("add", "repository", "--name", "solver", "--link", str(solver))
         for link, checkout in [
             ("manuscript", source),
-            ("repository-solver", solver),
+            ("solver", solver),
         ]:
             self.assertTrue((self.project / link).is_symlink())
             self.assertEqual((self.project / link).resolve(), checkout.resolve())
@@ -321,11 +372,11 @@ class WorkflowTests(unittest.TestCase):
             )
         self.assertEqual(
             (self.project / ".gitignore").read_text(),
-            "/manuscript/\n/manuscript\n/repository-solver\n",
+            "/manuscript/\n/manuscript\n/solver\n",
         )
         untracked = self.git(self.project, "status", "--porcelain")
         self.assertNotIn("manuscript", untracked)
-        self.assertNotIn("repository-solver", untracked)
+        self.assertNotIn("solver", untracked)
         self.run_cli("add", "response")
         self.assertTrue((source / "submission/response.tex").is_file())
         # A link keeps its place even while its checkout is missing.
@@ -335,7 +386,7 @@ class WorkflowTests(unittest.TestCase):
                 "add", "repository", "--name", "solver", *extra, ok=False
             ).stderr
             self.assertIn("already exists", error)
-        self.assertTrue((self.project / "repository-solver").is_symlink())
+        self.assertTrue((self.project / "solver").is_symlink())
 
     def test_linked_manuscript_keeps_other_writes_local(self):
         self.run_cli("adopt")
@@ -403,16 +454,16 @@ manuscripts:
     title: "Letter"
     stage: "revision"
     repositories: [repository]
-  manuscript-methods:
+  methods-paper:
     title: "Methods"
     authors:
       - "B. Author"
     stage: "writing"
     repositories:
       - repository
-      - repository-solver
+      - solver
 repositories:
-  repository-solver:
+  solver:
     code: "https://example.invalid/solver"
 ---
 """
@@ -536,6 +587,12 @@ repositories:
                 or "Follow the project's instructions" in text,
                 path,
             )
+
+    def test_preflight_hands_over_to_the_pinned_copy(self):
+        self.run_cli("adopt")
+        skill = SKILL / "skills/manuscript-preflight/SKILL.md"
+        named = re.search(r"`(\.research-workflow/\S+SKILL\.md)`", skill.read_text())
+        self.assertTrue((self.project / named[1]).is_file())
 
     def test_release_pin_rollback_and_dirty_protection(self):
         repo, revisions = self.releases()

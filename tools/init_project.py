@@ -63,6 +63,7 @@ def check_templates():
         "templates/agent-roles/agent-roles.md",
         "templates/manuscript/justfile",
         "templates/repository/pyproject.toml",
+        "templates/data-only/README.md",
     ]:
         if not (WORKFLOW / name).is_file():
             raise ValueError(f"missing workflow file: {name}")

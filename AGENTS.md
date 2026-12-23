@@ -6,15 +6,16 @@ Python commands, and `templates/` the files they copy into projects: `project/`
 for `init` and the optional components added with `add`. `conventions.md` holds
 shared rules and names the task skills.
 
-`research_workflow.py install` registers two skills centrally: `research-setup`,
-and `manuscript-preflight`, which also works outside workflow projects. Projects
-reach `research-agents`, `research-workspace`, `research-calculations`,
-`research-literature`, `research-figures`, `research-repository`,
-`research-manuscript`, `research-outreach`, `research-slides`, and
-`manuscript-preflight` through their pinned `.research-workflow/` snapshot. The
-AGENTS.md block points only to `conventions.md`, so skills can be renamed
-in a release without editing project files. Keep project snapshots independent
-of the development checkout unless editable mode was explicitly chosen.
+The kit registers no skills with the agent. `research-setup` runs from a
+checkout, and `manuscript-preflight` can too, for papers outside workflow
+projects. Projects reach `research-agents`, `research-workspace`,
+`research-calculations`, `research-literature`, `research-figures`,
+`research-repository`, `research-manuscript`, `research-outreach`,
+`research-slides`, and `manuscript-preflight` through their pinned
+`.research-workflow/` snapshot. The AGENTS.md block points only to
+`conventions.md`, so skills can be renamed in a release without editing project
+files. Keep project snapshots independent of the development checkout unless
+editable mode was explicitly chosen.
 
 ## Development rules
 

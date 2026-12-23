@@ -26,10 +26,8 @@ own layout, repositories, and build tools.
 ├── journal/
 │   └── YYYY-MM-DD.md          dated decisions, checks, and links to evidence
 ├── manuscript/                optional · authoritative paper and submission sources, own Git history
-├── manuscript-<name>/         optional · a further paper, own Git history
 ├── outreach/                  optional · private drafts and artwork for communicating results
 ├── repository/                optional · reproducible code and results for collaborators, own Git history
-├── repository-<name>/         optional · a further codebase, own Git history or a link to one
 ├── slides/                    optional · shared design and a deck per occasion in the private root
 ├── workspace/                 private work organized by objective
 ├── .gitignore                 private root's Git exclusions
@@ -91,19 +89,23 @@ where a press image or animation can serve several audiences.
 
 ### Several papers and codebases
 
-A project often outgrows one paper. A letter gains a methods paper, or a solver
-written for one result becomes useful elsewhere. The private record stays
-common, because the same calculation can support both papers and the journal
-should explain it once. Each paper gets its own Git history, since it has its own
+A project often outgrows one paper. One result leads to a second paper, or code
+written for the first becomes useful elsewhere. The private record stays common,
+because the same calculation can support both papers and the journal should
+explain it once. Each paper gets its own Git history, since it has its own
 co-authors, Overleaf project, and submission.
 
-A further paper goes in `manuscript-<name>/` beside the first, which keeps its
-name. Notes, scripts, and build files that point to `manuscript/` therefore keep
-working, and a project with one paper looks the same as before. Code follows the
-same pattern, but papers share one repository until there is a reason to split
-it. A split costs something: each release must then pin the version of the other
-codebase it needs. `project.md` records each paper's stage and identifiers, and
-which repositories reproduce it.
+`manuscript/` and `repository/` are default names. A further paper goes in a
+folder with a name you choose, and existing folders stay where they are, so notes,
+scripts, and build files that point to them keep working. The layout table in
+`AGENTS.md` identifies manuscripts and describes what each repository holds.
+A dataset with its own license or DOI can have its own repository.
+
+`project.md` records publication details. Group them by folder only when there
+are several papers or several repositories.
+
+Papers share one repository until there is a reason to split it. A split costs
+something: each release must then pin the version of the other codebase it needs.
 
 Either folder can also be a link to a checkout elsewhere. A codebase used by
 several projects then has a single working copy, and a paper can stay where its
@@ -186,13 +188,12 @@ agents. [Work with specialists](specialists.md) explains how to use it.
 
 ## Why each project carries its own workflow
 
-Two skills have a reason to be available before a project adopts the kit.
-`research-setup` creates or adopts projects, and `manuscript-preflight` can
-review a paper independently. Installation registers those two centrally. Inside
-a project, a short block in `AGENTS.md` points to
-`.research-workflow/conventions.md`, which directs the agent to the relevant
-task skill. A release can reorganize the skills without rewriting each project's
-instructions.
+Setup runs from a checkout of the kit, and the project then has its own copy.
+Nothing is registered with the agent, whose skills would follow the checkout
+rather than the version the project uses. A short block in the project's
+`AGENTS.md` points to `.research-workflow/conventions.md`, which directs the
+agent to the relevant task skill. A release can reorganize the skills without
+rewriting each project's instructions.
 
 By default, the project keeps a versioned snapshot in `.research-workflow/` that
 records its own revision. Two projects can therefore use different kit versions,

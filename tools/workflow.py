@@ -652,6 +652,29 @@ def install_slide_edition(stage, slides, edition):
     return destination
 
 
+# Folders with a fixed meaning, which a named manuscript or repository cannot take.
+PROJECT_FOLDERS = {"bibliography", "journal", "outreach", "slides", "workspace"}
+
+
+def nested_folder(component, name):
+    """Return the folder of a manuscript or repository: its name, or the default."""
+    default = "repository" if component == "repository" else "manuscript"
+    if name is None:
+        return default
+    # The name also ends up in file, package, and remote names, so keep it portable.
+    if not re.fullmatch(r"[A-Za-z0-9](?:[A-Za-z0-9._-]*[A-Za-z0-9])?", name):
+        raise ValueError(
+            "--name takes a folder name of letters, digits, dots, underscores, and "
+            "hyphens that starts and ends with a letter or digit."
+        )
+    taken = PROJECT_FOLDERS | {"manuscript", "repository"} - {default}
+    if name.lower() in taken:
+        raise ValueError(
+            f"{name}/ has another purpose in a project; choose a new name."
+        )
+    return name
+
+
 def ignore_nested(root, folder, *, linked):
     """Exclude the new path before creating it, preserving existing ignore rules."""
     ignore = root / ".gitignore"
@@ -684,62 +707,77 @@ def is_checkout(path):
         return False
 
 
-def add(root, component, edition=None, name=None, link=None):
+def manuscript_folders(root):
+    """Use the project's layout table for custom names, including linked papers."""
+    folders = {"manuscript"}
+    layout = root / "AGENTS.md"
+    if layout.is_file():
+        for line in layout.read_text(encoding="utf-8").splitlines():
+            cells = line.strip().strip("|").split("|")
+            if len(cells) >= 2 and re.match(r"manuscript\b", cells[1].strip(), re.I):
+                folders.add(cells[0].strip().strip("`").rstrip("/"))
+    return folders
+
+
+def add(root, component, edition=None, name=None, link=None, *, data_only=False):
     """Render a component from project.md's frontmatter and this kit's templates.
 
     A new manuscript, shared repository, or slide edition needs a fresh directory.
     Response and outreach files can join existing folders if their paths are free.
-    A name selects an additional manuscript or repository beside the unnamed one,
-    so adding a second never moves the first. A link uses an existing checkout
+    A name is the folder of a manuscript or repository, in place of the default
+    one, so adding a second never moves the first. A link uses an existing checkout
     as it is instead of rendering a template.
     """
     nested = component in {"manuscript", "repository"}
+    if data_only and (component != "repository" or link is not None):
+        raise ValueError("--data-only is for a new repository only.")
     if link is not None and not nested:
         raise ValueError("--link takes a checkout for a manuscript or repository.")
     slug, title, authors = identity(
-        root, check_authors=component == "repository" and link is None
+        root, check_authors=component == "repository" and link is None and not data_only
     )
-    if nested and link is None and not re.fullmatch(r"[a-z0-9]+(?:-[a-z0-9]+)*", slug):
-        raise ValueError("Use a lowercase, hyphen-separated slug in project.md.")
-    if name is not None and (
-        component not in {"manuscript", "repository", "response"}
-        or not re.fullmatch(r"[a-z0-9]+(?:-[a-z0-9]+)*", name)
+    if (
+        nested
+        and link is None
+        and not data_only
+        and not re.fullmatch(r"[a-z0-9]+(?:-[a-z0-9]+)*", slug)
     ):
-        raise ValueError(
-            "--name takes a lowercase, hyphen-separated name for a manuscript, "
-            "repository, or response."
-        )
-    suffix = f"-{name}" if name else ""
-    manuscript = f"manuscript{suffix}"
+        raise ValueError("Use a lowercase, hyphen-separated slug in project.md.")
+    if name is not None and not nested and component != "response":
+        raise ValueError("--name is for a manuscript, repository, or response.")
+    folder = nested_folder(component, name)
     destinations = {
         "agent-roles": "agent-roles.md",
-        "manuscript": manuscript,
-        "repository": f"repository{suffix}",
+        "manuscript": folder,
+        "repository": folder,
         "outreach": "outreach",
         "slides": "slides",
-        "response": f"{manuscript}/submission",
+        "response": f"{folder}/submission",
     }
     destination = root / destinations[component]
     if component == "outreach" and not destination.exists():
         legacy = root / "manuscript/outreach"
         if not legacy.parent.is_symlink() and legacy.is_dir():
             destination = legacy
-    if component == "response" and not is_checkout(root / manuscript):
-        # Never guess which paper a response answers.
-        others = sorted(
-            p.name
-            for p in root.glob("manuscript-*")
-            if re.fullmatch(r"manuscript-[a-z0-9]+(?:-[a-z0-9]+)*", p.name)
-            and is_checkout(p)
-        )
-        raise ValueError(
-            f"No manuscript repository at {manuscript}/. "
-            + (
-                f"Found {', '.join(others)}; select one with --name."
-                if others
-                else "Set up the authoritative manuscript repository first."
+    if component == "response":
+        papers = manuscript_folders(root)
+        if folder not in papers:
+            raise ValueError(
+                f"{folder}/ is not listed as a manuscript. Check the paper name "
+                "and the layout table in AGENTS.md."
             )
-        )
+        if not is_checkout(root / folder):
+            others = sorted(
+                p.name for p in root.iterdir() if p.name in papers and is_checkout(p)
+            )
+            raise ValueError(
+                f"No manuscript repository at {folder}/. "
+                + (
+                    f"Manuscripts here: {', '.join(others)}. Select the paper with --name."
+                    if others
+                    else "Set up the authoritative manuscript repository first."
+                )
+            )
     if edition is not None and (
         component != "slides" or not re.fullmatch(r"[a-z0-9]+(?:-[a-z0-9]+)*", edition)
     ):
@@ -752,8 +790,8 @@ def add(root, component, edition=None, name=None, link=None):
             f"{destination} already exists; preserve it rather than creating a new repository."
         )
     reminder = (
-        f"Record {destination.name} in the frontmatter of project.md and the "
-        "layout table in AGENTS.md."
+        f"Record {destination.name}/ as a {component} in the layout table in AGENTS.md. "
+        f"Start the Contents cell with {component.capitalize()}."
     )
     if link is not None:
         checkout = link.expanduser().resolve()
@@ -769,14 +807,18 @@ def add(root, component, edition=None, name=None, link=None):
         print(reminder)
         return
     day = datetime.now(timezone.utc).date().isoformat()
-    # A named component's files and package need names distinct from the first one's.
-    values = template_values(slug + suffix, title, authors, title, day)
+    # A named component's files and package need names distinct from the default one's.
+    named = nested and folder != component
+    values = template_values(
+        f"{slug}-{folder}" if named else slug, title, authors, title, day
+    )
     with tempfile.TemporaryDirectory(
         prefix="research-component-", dir=root if component == "slides" else None
     ) as temporary:
         stage = Path(temporary) / component
-        shutil.copytree(PACKAGE / "templates" / component, stage)
-        for relative, text in render(PACKAGE / "templates" / component, values).items():
+        template = PACKAGE / "templates" / ("data-only" if data_only else component)
+        shutil.copytree(template, stage)
+        for relative, text in render(template, values).items():
             (stage / relative).write_text(text, encoding="utf-8")
         if nested:
             git(stage, "init", "-b", "main")
@@ -812,7 +854,7 @@ def add(root, component, edition=None, name=None, link=None):
                 )
             shutil.copytree(stage, destination, dirs_exist_ok=True)
     print(f"Added {component} in {destination}; no files staged or committed.")
-    if name and nested:
+    if named:
         print(reminder)
 
 
@@ -892,8 +934,13 @@ def main():
     )
     create.add_argument(
         "--name",
-        help="manuscript, repository, or response only: work in an additional "
-        "folder, e.g. methods for manuscript-methods/ (default: the unnamed folder)",
+        help="manuscript, repository, or response only: folder of that manuscript or "
+        "repository (default: manuscript or repository)",
+    )
+    create.add_argument(
+        "--data-only",
+        action="store_true",
+        help="start a repository with a dataset README and no code scaffold",
     )
     create.add_argument(
         "--link",
@@ -944,7 +991,14 @@ def main():
         elif args.command == "update":
             update(root, args.to, args.unpin, args.source, args.dry_run)
         elif args.command == "add":
-            add(root, args.component, args.edition, args.name, args.link)
+            add(
+                root,
+                args.component,
+                args.edition,
+                args.name,
+                args.link,
+                data_only=args.data_only,
+            )
     except (ValueError, OSError, subprocess.SubprocessError) as error:
         parser.exit(1, f"ERROR: {error}\n")
 

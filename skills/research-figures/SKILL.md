@@ -54,9 +54,8 @@ the intended export. Review errors, warnings and unchecked features.
 
 - Follow the existing figure manifest and naming scheme. Once manuscript
   numbering is established, default to `Fig4-description.py` and
-  `Fig4-description.pdf` (`FigS2-…` for supplements). Numbers belong to one
-  paper: with several, keep each paper's figures in a subfolder named after its
-  manuscript, and check a shared figure in every paper using it. Keep workspace
+  `Fig4-description.pdf` (`FigS2-…` for supplements). Identify the paper when figure
+  numbers overlap. Check shared figures in every paper using them. Keep workspace
   folders and element IDs stable. Let the caption carry the title. Keep theme
   choices in the project's `style.md` when present.
 - Retain the generator and editable source, including SVG for FigWorks.

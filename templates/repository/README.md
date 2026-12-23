@@ -16,6 +16,7 @@ Name `<package>/` after the model.
 ├── analytics/      self-contained checks of the closed-form results
 ├── notebooks/      exploration notebooks, not needed to reproduce results
 ├── tests/          model and calculation tests
+├── inputs/         data the code cannot regenerate, with its origin and license
 ├── data/           generated numerical data (ignored by Git)
 ├── figures/        generated figures (ignored by Git)
 ├── figures.json    figure-to-source manifest

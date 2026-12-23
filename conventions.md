@@ -30,7 +30,7 @@ that step. Reuse guidance already in the session.
   or talks, and requested FigWorks compositions:
   `.research-workflow/skills/research-figures/SKILL.md`
 - Promoting a result, organizing the shared repository, integrating
-  collaborators' changes, or preparing a code release:
+  collaborators' changes, or preparing a code or data release:
   `.research-workflow/skills/research-repository/SKILL.md`
 - Manuscript and referee responses:
   `.research-workflow/skills/research-manuscript/SKILL.md`
@@ -110,57 +110,62 @@ Beamer deck in the private root repository. Keep one deck per occasion under
 
 ## Several manuscripts or repositories
 
-One of each is the default. A rule that names `manuscript/` or `repository/`
-applies to every one the project has. If the request leaves open which one is
-meant and the context doesn't settle it, ask before editing.
+A manuscript is the source of a paper. A repository is anything else shared with
+its own Git history: code, data, or both. One of each is the default. A rule
+that names `manuscript/` or `repository/` applies to every one the project has.
+If the request leaves open which one is meant and the context doesn't settle it,
+ask before editing.
 
 - Add a manuscript for a separate paper with its own submission. A supplement,
   response letter, or later version stays with its paper.
-- Papers share one repository by default. Add another when code has different
-  collaborators, license, or release schedule, or is reused beyond the project.
+- Papers share one repository by default. Add another when code or data has
+  different collaborators, license, or release schedule, or is reused beyond the
+  project.
 
-`python .research-workflow/workflow.py add manuscript --name methods` creates
-`manuscript-methods/` beside any existing manuscript, which keeps its name.
-`add repository` takes `--name` too, and `add response --name methods` answers
-that paper's referees. Add each folder to the layout table in AGENTS.md. The
-private root, workspace, bibliography, and journal stay common to all papers.
+Use `--name` to choose a folder instead of the default. Record each custom
+folder in the layout table in `AGENTS.md`. Start its Contents cell with
+`Manuscript` or `Repository` and describe what it holds. For example,
+`add response --name methods` checks that `methods/` is listed as a manuscript
+before writing there. The workspace, bibliography and journal stay shared.
 
-With several manuscripts, describe each in the frontmatter of `project.md`,
-under its folder's name. Move `journal`, `arxiv`, `doi`, and `funding` there
-from the top level, where `title`, `authors`, and `stage` then describe the
-project as a whole. Give `authors` for a paper only when they differ. With
-several repositories, do the same for `code` and `archive`.
+Keep publication metadata in the frontmatter of `project.md`. A custom folder
+name alone requires no change. With several papers, group each paper's title,
+stage, journal, funding and identifiers under `manuscripts`, keyed by folder.
+Keep project-wide title, authors and stage at the top level. List a paper's
+authors only if they differ. With several repositories, group their `code`
+and `archive` links under `repositories` in the same way.
 
 ```yaml
 manuscripts:
   manuscript:
-    title: "Letter title"
+    title: "Main results"
     stage: "revision"
-    journal: "Journal name"
-    repositories: [repository]
-  manuscript-methods:
-    title: "Methods paper title"
+    repositories: [solver, measurements]
+  methods:
+    title: "Numerical methods"
     stage: "writing"
-    repositories: [repository, repository-solver]
+    repositories: [solver]
 repositories:
-  repository-solver:
+  solver:
     code: "https://example.org/solver"
+  measurements:
+    archive: "https://example.org/measurements"
 ```
 
 ### Linked checkouts
 
 A manuscript or repository can be a symbolic link to an existing checkout, such
 as a codebase that several projects use. Choose a checkout outside the project
-and link it with
-`add repository --name solver --link PATH`, which also works for a manuscript
-and changes nothing in the checkout. A later `add response` writes into the
-selected manuscript checkout. New outreach material stays in the private root.
+and link it with `add repository --link PATH`, adding `--name <name>` for a
+folder of your choice. This also works for a manuscript and changes nothing in
+the checkout. A later `add response` writes into the selected manuscript
+checkout. New outreach material stays in the private root.
 
 - Other work may depend on a linked checkout. Before editing, check its branch,
   uncommitted changes, and own instructions, which apply there.
 - Root Git records neither the link nor its target. Note the checkout's remote
   in the layout table. For a link made by hand, exclude it as
-  `/repository-solver`: with a trailing slash, Git would track the link.
+  `/<name>`: with a trailing slash, Git would track the link.
 - Search a linked folder by naming it, since recursive searches from the root
   often skip links. Inside it, `../` leads to the checkout's real parent, not to
   the project.

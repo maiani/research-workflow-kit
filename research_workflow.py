@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Install the central skills, start a project, or adopt the research workflow."""
+"""Start a project, adopt the research workflow, or manage an attached project."""
 
 import argparse
 import subprocess
@@ -7,23 +7,12 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
-# Setup, plus skills that also work outside workflow projects; the rest stay pinned per project.
-CENTRAL = [ROOT / "skills/research-setup", ROOT / "skills/manuscript-preflight"]
 
 
 def main():
-    """Handle central skill registration and forward other commands to their CLI."""
+    """Forward each command to the script that implements it."""
     parser = argparse.ArgumentParser(description=__doc__)
     commands = parser.add_subparsers(dest="command", required=True)
-    install = commands.add_parser(
-        "install", help="Register the central skills once for your agent"
-    )
-    install.add_argument(
-        "--skills-dir",
-        type=Path,
-        default=Path.home() / ".agents/skills",
-        help="agent skill directory (default: ~/.agents/skills)",
-    )
     commands.add_parser(
         "init",
         help="Initialize an empty project; use init --help for options",
@@ -36,34 +25,6 @@ def main():
     # Each child parser owns its flags and help text. Forward its arguments
     # verbatim so an older launcher can run a newer project's commands.
     args, rest = parser.parse_known_args()
-    if args.command == "install":
-        if rest:
-            parser.error("unrecognized arguments: " + " ".join(rest))
-        folder = args.skills_dir.expanduser().resolve()
-        folder.mkdir(parents=True, exist_ok=True)
-        preserved = []
-        for skill in CENTRAL:
-            target = folder / skill.name
-            if target.is_symlink() and target.resolve() == skill.resolve():
-                print(f"Already installed: {target}")
-            elif target.exists() or target.is_symlink():
-                preserved.append(str(target))
-            else:
-                try:
-                    target.symlink_to(skill, target_is_directory=True)
-                except OSError as error:
-                    parser.exit(
-                        1,
-                        f"Cannot link the skill: {error}\n"
-                        f"Keep the complete kit at {ROOT} and ask the agent to read {skill / 'SKILL.md'}.\n",
-                    )
-                print(f"Installed {target}")
-        if preserved:
-            parser.error(
-                f"Preserving existing skills at {', '.join(preserved)}; review them before installing."
-            )
-        print("Ask your agent: Use research-setup to start or adopt this project.")
-        return
     if args.command == "init":
         script = ROOT / "tools/init_project.py"
     else:

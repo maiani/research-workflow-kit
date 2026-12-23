@@ -16,11 +16,12 @@ dist/
 .coverage*
 htmlcov/
 
-# Notebooks and generated outputs (rebuilt by the runner)
+# Notebooks and generated outputs (rebuilt by the runner).
+# Data that cannot be rebuilt belongs in inputs/, which Git tracks.
 .ipynb_checkpoints/
-data/
-figures/
-validation/
+/data/
+/figures/
+/validation/
 
 # Editors and operating systems
 .DS_Store
